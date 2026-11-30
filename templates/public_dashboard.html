@@ -39,8 +39,10 @@ function renderRuns(){
       const card=document.createElement('article');card.className='report-row';
       const status=document.createElement('strong');status.textContent=run.status==='Complete'?'Ready':run.status==='Partial'?'Some metrics unavailable':run.status==='Failed'?'No measurements collected':run.status;card.append(status);
       const checks=run.results||[],measured=Number.isInteger(run.measured_checks)?run.measured_checks:checks.filter(row=>['OK','Partial'].includes(row.Status)).length;
-      const started=new Date(run.started||run.finished).toLocaleString('en-IN',{timeZone:'Asia/Kolkata',day:'2-digit',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:true});
-      const detail=document.createElement('p');detail.textContent=`Run started: ${started} IST · ${Object.keys(run.config?.feeds||{}).join(', ')} · ${measured}/${checks.length} checks with measurements`;card.append(detail);
+      const when=new Date(run.started||run.finished);
+      const startedDate=when.toLocaleDateString('en-GB',{timeZone:'Asia/Kolkata',day:'2-digit',month:'short',year:'numeric'}).replace(/ /g,'-');
+      const startedTime=when.toLocaleTimeString('en-US',{timeZone:'Asia/Kolkata',hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:true});
+      const detail=document.createElement('p');detail.textContent=`Run started: ${startedDate} / ${startedTime} IST · ${Object.keys(run.config?.feeds||{}).join(', ')} · ${measured}/${checks.length} checks with measurements`;card.append(detail);
       if(run.first_error){const error=document.createElement('p');error.textContent=run.first_error;card.append(error);}
       if(run.has_reports){const links=document.createElement('div');links.className='report-links';for(const [label,file] of [['View report','report.html'],['Download Excel','report.xlsx']]){const link=document.createElement('a');link.textContent=label;link.href=versionedLink(reportRoot+encodeURIComponent(run.id)+'/'+file);links.append(link);}card.append(links);}
       container.append(card);

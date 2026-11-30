@@ -66,7 +66,7 @@ Use **Daily history > View daily history** or **Download progressive Excel** in 
 
 Individual and progressive HTML/Excel reports show the actual **run start date
 and time in IST (UTC+05:30)**, including seconds, in column A. For example,
-`30-Nov-2026 09:00:00 AM IST` and `30-Nov-2026 06:00:00 PM IST` identify separate
+`30-Nov-2026 / 09:00:00 AM IST` and `30-Nov-2026 / 06:00:00 PM IST` identify separate
 morning and evening runs. This is the actual start time, which can differ from
 the scheduled time. The portal uses India time regardless of the viewer's
 timezone. Daily Summary continues to combine runs by calendar date. Rebuilding

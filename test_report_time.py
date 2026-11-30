@@ -34,9 +34,9 @@ class ReportTimeTests(unittest.TestCase):
             self.assertEqual(book['TH']['A4'].hyperlink.target, "#'URL'!B2")
             book.close()
             page = (folder / 'report.html').read_text(encoding='utf-8')
-            self.assertIn('Run started: 30-Nov-2026 09:00:17 AM IST', page)
-            self.assertIn('Run finished: 30-Nov-2026 09:12:44 AM IST', page)
-            self.assertIn('30-Nov-2026 09:00:17 AM IST</td>', page)
+            self.assertIn('Run started: 30-Nov-2026 / 09:00:17 AM IST', page)
+            self.assertIn('Run finished: 30-Nov-2026 / 09:12:44 AM IST', page)
+            self.assertIn('30-Nov-2026 / 09:00:17 AM IST</td>', page)
             self.assertEqual(json.loads((folder / 'report_layout.json').read_text())['version'], engine.REPORT_LAYOUT_VERSION)
         self.assertEqual(json.dumps(state, sort_keys=True), original)
 

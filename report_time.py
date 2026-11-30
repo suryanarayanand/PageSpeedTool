@@ -3,8 +3,8 @@ from datetime import datetime, timedelta, timezone
 
 INDIA = timezone(timedelta(hours=5, minutes=30))
 TIME_HEADER = 'Date & time (IST)'
-EXCEL_TIME_FORMAT = 'dd-mmm-yyyy hh:mm:ss AM/PM'
-DISPLAY_TIME_FORMAT = '%d-%b-%Y %I:%M:%S %p IST'
+EXCEL_TIME_FORMAT = 'dd-mmm-yyyy" / "hh:mm:ss AM/PM" IST"'
+DISPLAY_TIME_FORMAT = '%d-%b-%Y / %I:%M:%S %p IST'
 
 
 def ist_datetime(value):

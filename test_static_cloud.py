@@ -192,9 +192,7 @@ main().catch(error=>{process.stderr.write(error.stack);process.exitCode=1;});
             for target in [observed['dashboard']['html'], observed['dashboard']['excel']] + observed['dashboard']['reportLinks']:
                 self.assertEqual(parse_qs(urlsplit(target).query)['v'], [summary['updated']])
             self.assertEqual(observed['dashboard']['error'], 'PageSpeed service returned HTTP 429.')
-            self.assertIn('30 Oct 2026', observed['dashboard']['runTime'])
-            self.assertIn('12:00:00', observed['dashboard']['runTime'])
-            self.assertIn('IST', observed['dashboard']['runTime'])
+            self.assertIn('30-Oct-2026 / 12:00:00 PM IST', observed['dashboard']['runTime'])
             self.assertEqual(observed['dashboard']['delay'], 60000)
             self.assertEqual(urlsplit(observed['redirected']).path, '/PageSpeedTool/progressive/report.html')
             self.assertEqual(parse_qs(urlsplit(observed['redirected']).query)['v'], ['new-publication'])
