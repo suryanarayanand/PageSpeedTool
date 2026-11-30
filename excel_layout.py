@@ -26,7 +26,7 @@ def format_reference_workbook(book):
         'Performance score out of 100:  ',
         TextBlock(InlineFont(b=True, color='CC0000'), '0–49 Poor'),
         '    ',
-        TextBlock(InlineFont(b=True, color='B45309'), '50–89 Needs improvement'),
+        TextBlock(InlineFont(b=True, color='FFC000'), '50–89 Needs improvement'),
         '    ',
         TextBlock(InlineFont(b=True, color='008A43'), '90–100 Good'),
     )

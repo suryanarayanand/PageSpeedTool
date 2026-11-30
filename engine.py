@@ -28,7 +28,7 @@ from report_preview import WORKBOOK_STYLE, workbook_preview_html
 from storage import ROOT, OUTPUT
 from report_time import EXCEL_TIME_FORMAT, TIME_HEADER, excel_time, format_ist
 
-REPORT_LAYOUT_VERSION = 6
+REPORT_LAYOUT_VERSION = 7
 
 WORKER_INSTANCE = uuid.uuid4().hex
 NETWORK_WORKER = Path(__file__).with_name('network_fetch.py')
