@@ -120,7 +120,7 @@ class ReporterTests(unittest.TestCase):
         book = load_workbook(BytesIO(response.data), rich_text=True)
         self.assertEqual(book.sheetnames, ['BenchMark', 'TH', 'BL', 'FL', 'SS', 'URL'])
         legend = book['BenchMark']['A7'].value
-        for label, color in [('▲ 0–49 Poor', 'CC0000'), ('■ 50–89 Needs improvement', 'B45309'), ('● 90–100 Good', '008A43')]:
+        for label, color in [('0–49 Poor', 'CC0000'), ('50–89 Needs improvement', 'B45309'), ('90–100 Good', '008A43')]:
             self.assertTrue(any(getattr(run, 'text', None) == label and run.font.color.rgb[-6:] == color for run in legend))
             self.assertIn(('color:#' + color).encode(), page.data)
             self.assertIn(label.encode(), page.data)

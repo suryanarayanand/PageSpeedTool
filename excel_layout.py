@@ -24,11 +24,11 @@ def format_reference_workbook(book):
     legend = book['BenchMark']['A7']
     legend.value = CellRichText(
         'Performance score out of 100:  ',
-        TextBlock(InlineFont(b=True, color='CC0000'), '▲ 0–49 Poor'),
+        TextBlock(InlineFont(b=True, color='CC0000'), '0–49 Poor'),
         '    ',
-        TextBlock(InlineFont(b=True, color='B45309'), '■ 50–89 Needs improvement'),
+        TextBlock(InlineFont(b=True, color='B45309'), '50–89 Needs improvement'),
         '    ',
-        TextBlock(InlineFont(b=True, color='008A43'), '● 90–100 Good'),
+        TextBlock(InlineFont(b=True, color='008A43'), '90–100 Good'),
     )
     legend.alignment = Alignment(horizontal='center', vertical='center', wrap_text=True)
     book['BenchMark'].row_dimensions[7].height = 36
