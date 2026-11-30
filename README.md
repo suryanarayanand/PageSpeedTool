@@ -64,6 +64,14 @@ Each completed run checks the requested **number of articles per publication**, 
 
 Use **Daily history > View daily history** or **Download progressive Excel** in the portal. The main BenchMark, TH, BL, FL, SS, and URL sheets preserve the reference layout, with dated article rows accumulating across runs. Daily Summary, Runs, Results, Errors, and Notes provide averages, run IDs, and traceability. Dates use India time. Multiple runs on the same date remain separate; exporting or rebuilding the same run does not duplicate it. Failed runs record N/A and retain earlier measurements.
 
+Individual and progressive HTML/Excel reports show the actual **run start date
+and time in IST (UTC+05:30)**, including seconds, in column A. For example,
+`30-Nov-2026 09:00:00 AM IST` and `30-Nov-2026 06:00:00 PM IST` identify separate
+morning and evening runs. This is the actual start time, which can differ from
+the scheduled time. The portal uses India time regardless of the viewer's
+timezone. Daily Summary continues to combine runs by calendar date. Rebuilding
+reports adds times to older saved runs using their original start timestamps.
+
 Completed run snapshots are kept in `history/runs/`, separately from individual report folders. `history/report.xlsx` and `history/report.html` are rebuilt from those snapshots after each run. **Rebuild from saved runs** also backfills existing completed `reports/*/run.json` files. If an export fails, the previous published report and archived snapshots remain available for rebuilding. Resuming an interrupted run updates its existing history entry.
 
 The portal starts checks when you click **Generate report**. No clock schedule is enabled by this feature.
@@ -72,7 +80,7 @@ The portal's **Preview report format** link shows the primary workbook sheets, i
 
 Every run creates `reports/<UTC timestamp>_<unique ID>/`:
 
-- `report.xlsx`: starts with **BenchMark, TH, BL, FL, SS, URL**, matching the reference's primary tabs. Publication sheets keep Date in A, Mobile in B–O, Desktop in P–AC, the three merged header rows, cyan/yellow device colours, original metric labels and column widths. The BenchMark sheet preserves the original reference guide. FL is labelled not configured when no FL feed is supplied. Summary, Results, URLs, Errors and Notes follow the primary tabs. Numeric measurements remain numeric; benchmark colours highlight field metrics and scores. Core Web Vitals Passed/Failed assessments are excluded from both Excel and HTML reports.
+- `report.xlsx`: starts with **BenchMark, TH, BL, FL, SS, URL**, matching the reference's primary tabs. Publication sheets keep Date & time (IST) in A, Mobile in B–O, Desktop in P–AC, the three merged header rows, cyan/yellow device colours, and original metric labels. Column A is widened to display the timestamp; metric column widths are preserved. The BenchMark sheet preserves the original reference guide. FL is labelled not configured when no FL feed is supplied. Summary, Results, URLs, Errors and Notes follow the primary tabs. Numeric measurements remain numeric; benchmark colours highlight field metrics and scores. Core Web Vitals Passed/Failed assessments are excluded from both Excel and HTML reports.
 - `report.html`: publication summaries, filterable article results, metric ratings, errors, PageSpeed links, and Excel download. Open it directly or through the tool; keep it beside `report.xlsx` when sharing both.
 - `run.json`: configuration (without API keys), actual random seed, sampled URLs, individual results, progress and status.
 - `raw/`: feed snapshots and PageSpeed website evidence or successful API response payloads for traceability.

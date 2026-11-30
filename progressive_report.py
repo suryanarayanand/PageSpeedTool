@@ -2,7 +2,7 @@
 from collections import defaultdict
 from contextlib import contextmanager
 from copy import copy
-from datetime import datetime, timedelta, timezone
+from datetime import datetime, timezone
 from html import escape
 import json
 import os
@@ -15,12 +15,12 @@ from openpyxl.comments import Comment
 from openpyxl.styles import Alignment, Font, PatternFill
 from openpyxl.utils import get_column_letter
 
-from excel_layout import TEMPLATE, reference_workbook
+from excel_layout import TEMPLATE, format_time_columns, reference_workbook
 from report_preview import workbook_preview_html
+from report_time import EXCEL_TIME_FORMAT, TIME_HEADER, excel_time, format_ist, ist_datetime
 from storage import DATA_ROOT, OUTPUT
 
 TERMINAL = {'Complete', 'Partial', 'Failed', 'Stopped', 'Interrupted'}
-INDIA = timezone(timedelta(hours=5, minutes=30))
 
 
 def history_root(output):
@@ -29,10 +29,7 @@ def history_root(output):
 
 
 def run_date(state):
-    started = datetime.fromisoformat(state['started'])
-    if started.tzinfo is None:
-        started = started.replace(tzinfo=timezone.utc)
-    return started.astimezone(INDIA).date()
+    return ist_datetime(state['started']).date()
 
 
 @contextmanager
@@ -82,7 +79,7 @@ def _archive(state, folder):
 def cumulative_workbook(states):
     from engine import METRICS, FIELD, safe_cell, table_sheet
 
-    book = load_workbook(TEMPLATE)
+    book = format_time_columns(load_workbook(TEMPLATE))
     publications = ['TH', 'BL', 'FL', 'SS']
     for state in states:
         for site in state['config']['feeds']:
@@ -90,7 +87,6 @@ def cumulative_workbook(states):
                 book.copy_worksheet(book['TH']).title = site
                 publications.append(site)
     urls = book['URL']
-    urls.column_dimensions['A'].width = 14
     urls.freeze_panes = 'B2'
     for col, site in enumerate(publications, 2):
         urls.cell(1, col, site)
@@ -98,7 +94,6 @@ def cumulative_workbook(states):
     for site in publications:
         sheet = book[site]
         sheet.freeze_panes = 'B4'
-        sheet.column_dimensions['A'].width = 13
         sheet.print_title_rows = '1:3'
         sheet.sheet_view.zoomScale = 80
 
@@ -107,6 +102,7 @@ def cumulative_workbook(states):
     daily = defaultdict(list)
     for state in states:
         day = run_date(state)
+        started = excel_time(state['started'])
         source = reference_workbook(state, METRICS, FIELD, safe_cell)
         source_url_columns = {cell.value: cell.column for cell in source['URL'][1]}
         samples = {site: [sample for sample in state['samples'] if sample['Publication'] == site]
@@ -114,7 +110,7 @@ def cumulative_workbook(states):
         length = max(1, max((len(rows) for rows in samples.values()), default=0))
         for index in range(length):
             excel_row, url_row = offset + index + 4, offset + index + 2
-            urls.cell(url_row, 1, day).number_format = 'd-mmm-yy'
+            urls.cell(url_row, 1, started).number_format = EXCEL_TIME_FORMAT
             urls.row_dimensions[url_row].height = 48
             for col, site in enumerate(publications, 2):
                 sheet = book[site]
@@ -152,24 +148,24 @@ def cumulative_workbook(states):
                         cell.font = Font(name='Aptos Narrow', size=11, italic=True, color='777777')
                         cell.alignment = Alignment(horizontal='center')
                         cell.comment = Comment(reason + '\nRun: ' + state['id'], 'PageSpeed Reporter')
-                date_cell = sheet.cell(excel_row, 1, day)
-                date_cell.number_format = 'd-mmm-yy'
+                date_cell = sheet.cell(excel_row, 1, started)
+                date_cell.number_format = EXCEL_TIME_FORMAT
                 date_cell.hyperlink = f"#'URL'!{get_column_letter(col)}{url_row}"
                 detail = date_cell.comment.text + '\n' if date_cell.comment else ''
                 date_cell.comment = Comment(detail + 'Run: ' + state['id'] + '\nStarted UTC: ' + state['started'], 'PageSpeed Reporter')
         offset += length
         source.close()
         results = state['results']
-        run_rows.append([day, state['id'], state['status'], len(state['samples']), len(results),
+        run_rows.append([started, state['id'], state['status'], len(state['samples']), len(results),
                          sum(row['Status'] == 'OK' for row in results), state.get('message', '')])
         for row in results:
             daily[(day, row['Publication'], row['Device'])].append(row)
-            result_rows.append([day, state['id'], row['Publication'], row['URL'], row['Device'], row['Status']]
+            result_rows.append([started, state['id'], row['Publication'], row['URL'], row['Device'], row['Status']]
                                + [row.get(metric) for metric in METRICS]
                                + [row.get('Field source'), row.get('PageSpeed link'), row.get('Error')])
             if row.get('Error'):
-                error_rows.append([day, state['id'], row['Publication'], row['Device'] + ' / ' + row['URL'], row['Error']])
-        error_rows.extend([day, state['id'], error.get('Publication'), error.get('Stage'), error.get('Error')]
+                error_rows.append([started, state['id'], row['Publication'], row['Device'] + ' / ' + row['URL'], row['Error']])
+        error_rows.extend([started, state['id'], error.get('Publication'), error.get('Stage'), error.get('Error')]
                           for error in state.get('errors', []))
     for site in publications:
         book[site].print_area = f'A1:AC{max(4, offset + 3)}'
@@ -180,21 +176,24 @@ def cumulative_workbook(states):
         summaries.append([day, site, device, len(rows), sum(row['Status'] == 'OK' for row in rows),
                           sum(row['Status'] == 'Partial' for row in rows), sum(scores) / len(scores) if scores else None])
     table_sheet(book, 'Daily Summary', ['Date', 'Publication', 'Device', 'Checks', 'Complete', 'Partial', 'Average performance'], summaries)
-    table_sheet(book, 'Runs', ['Date', 'Run ID', 'Status', 'Articles', 'Checks', 'Complete', 'Details'], run_rows)
-    table_sheet(book, 'Results', ['Date', 'Run ID', 'Publication', 'URL', 'Device', 'Status'] + METRICS
+    table_sheet(book, 'Runs', [TIME_HEADER, 'Run ID', 'Status', 'Articles', 'Checks', 'Complete', 'Details'], run_rows)
+    table_sheet(book, 'Results', [TIME_HEADER, 'Run ID', 'Publication', 'URL', 'Device', 'Status'] + METRICS
                 + ['Field source', 'PageSpeed link', 'Error'], result_rows)
-    table_sheet(book, 'Errors', ['Date', 'Run ID', 'Publication', 'Stage', 'Error'], error_rows)
+    table_sheet(book, 'Errors', [TIME_HEADER, 'Run ID', 'Publication', 'Stage', 'Error'], error_rows)
     table_sheet(book, 'Notes', ['Topic', 'Details'], [
         ['History', 'Every completed article-count run adds dated rows. Earlier runs are retained.'],
-        ['Dates', 'Run start dates use India time. Multiple runs on one day remain separate.'],
+        ['Dates and times', 'Rows show the actual run start in IST (UTC+05:30). Multiple runs on one day remain separate. Daily Summary groups all runs by date.'],
         ['Missing values', 'N/A means unavailable, not zero. Failed runs do not replace earlier measurements.'],
         ['Sampling', 'Each run samples the selected article count per publication. Different days may use different articles.'],
         ['Daily averages', 'Performance averages include only measured numeric scores. Field and lab data remain separate.'],
         ['Traceability', 'The Runs, Results, and Errors sheets identify the source run.'],
     ])
-    for name in ('Daily Summary', 'Runs', 'Results', 'Errors'):
+    for row in book['Daily Summary'].iter_rows(min_row=2, max_col=1):
+        row[0].number_format = 'd-mmm-yy'
+    for name in ('Runs', 'Results', 'Errors'):
+        book[name].column_dimensions['A'].width = 30
         for row in book[name].iter_rows(min_row=2, max_col=1):
-            row[0].number_format = 'd-mmm-yy'
+            row[0].number_format = EXCEL_TIME_FORMAT
     book.active = book.sheetnames.index('TH')
     return book
 
@@ -218,12 +217,12 @@ def _publish(folder):
             f'<p>{summary["days"]} days · {summary["runs"]} runs · {summary["articles"]} articles · '
             f'{summary["measured_checks"]}/{summary["checks"]} checks with measurements.</p>'
             '<p>Each article-count run adds dated rows. Earlier results are retained. N/A means a measurement was unavailable. '
-            'Dates use India time; the date cell identifies the source run. Different days may use different sampled articles.</p>'
+            'Dates and times show the actual run start in IST (UTC+05:30); the date and time cell identifies the source run. Different runs may use different sampled articles.</p>'
             '<a class="button" href="report.xlsx">Download progressive Excel</a>'
             + workbook_preview_html(book) + '<h2>Run history</h2><div class="scroll"><table><thead><tr>'
-            '<th>Date</th><th>Run</th><th>Status</th><th>Details</th></tr></thead><tbody>'
+            '<th>Date &amp; time (IST)</th><th>Run</th><th>Status</th><th>Details</th></tr></thead><tbody>'
             + ''.join('<tr>' + ''.join('<td>' + escape(str(value)) + '</td>' for value in
-                       (run_date(state), state['id'], state['status'], state.get('message', ''))) + '</tr>' for state in states)
+                       (format_ist(state['started']), state['id'], state['status'], state.get('message', ''))) + '</tr>' for state in states)
             + '</tbody></table></div></main></html>')
     # Prepare all outputs before replacing any published file. JSON snapshots
     # remain the source of truth even if a later export attempt is interrupted.

@@ -1,5 +1,6 @@
 """PageSpeed portal with local and public cloud report modes."""
 import json
+from io import BytesIO
 import os
 import secrets
 import threading
@@ -7,7 +8,7 @@ import sys
 from datetime import datetime, timezone
 from urllib.parse import urlsplit
 
-from flask import Flask, Response, abort, jsonify, redirect, render_template, request, send_from_directory
+from flask import Flask, Response, abort, jsonify, redirect, render_template, request, send_file, send_from_directory
 from werkzeug.middleware.proxy_fix import ProxyFix
 from engine import ROOT, OUTPUT, STYLE, WORKER_INSTANCE, run, validate_config, save_json
 from runtime_config import configuration_error, server_settings
@@ -94,9 +95,9 @@ def health():
 @app.get("/report-format")
 def report_format():
     from openpyxl import load_workbook
-    from excel_layout import TEMPLATE
+    from excel_layout import TEMPLATE, format_time_columns
     from report_preview import workbook_preview_html
-    book = load_workbook(TEMPLATE)
+    book = format_time_columns(load_workbook(TEMPLATE))
     try:
         return render_template('report_format.html', preview=workbook_preview_html(book), base_style=STYLE)
     finally:
@@ -105,9 +106,17 @@ def report_format():
 
 @app.get("/report-template.xlsx")
 def report_template():
-    from excel_layout import TEMPLATE
-    return send_from_directory(TEMPLATE.parent, TEMPLATE.name, as_attachment=True,
-                               download_name='TH,BL,FL,SS- Core Web Vitals - Template.xlsx')
+    from openpyxl import load_workbook
+    from excel_layout import TEMPLATE, format_time_columns
+    book = format_time_columns(load_workbook(TEMPLATE))
+    data = BytesIO()
+    try:
+        book.save(data)
+    finally:
+        book.close()
+    data.seek(0)
+    return send_file(data, as_attachment=True,
+                     download_name='TH,BL,FL,SS- Core Web Vitals - Template.xlsx')
 
 
 @app.post("/runs")

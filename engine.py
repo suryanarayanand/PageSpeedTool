@@ -1,6 +1,6 @@
 """RSS -> PageSpeed Insights / CrUX -> reproducible Excel and HTML reports."""
 import argparse
-from datetime import datetime, timedelta, timezone
+from datetime import datetime, timezone
 import html
 import json
 import math
@@ -26,8 +26,9 @@ from openpyxl.styles import Alignment, Font, PatternFill
 from openpyxl.utils import get_column_letter
 from report_preview import WORKBOOK_STYLE, workbook_preview_html
 from storage import ROOT, OUTPUT
+from report_time import EXCEL_TIME_FORMAT, TIME_HEADER, excel_time, format_ist
 
-REPORT_LAYOUT_VERSION = 3
+REPORT_LAYOUT_VERSION = 4
 
 WORKER_INSTANCE = uuid.uuid4().hex
 NETWORK_WORKER = Path(__file__).with_name('network_fetch.py')
@@ -488,10 +489,11 @@ def write_reports(state, folder):
             value = result.get(metric)
             if value is not None:
                 cells[headers.index(metric)].fill = PatternFill("solid", fgColor=COLORS["Good" if value >= 90 else "Needs improvement" if value >= 50 else "Poor"])
-    run_date = datetime.fromisoformat(state['started']).astimezone(timezone(timedelta(hours=5, minutes=30))).date()
-    url_details = table_sheet(wb, "URLs", ["Date", "Publication", "RSS feed", "URL", "Title"], [[run_date] + [s[k] for k in ["Publication", "RSS feed", "URL", "Title"]] for s in state["samples"]])
+    started = excel_time(state['started'])
+    url_details = table_sheet(wb, "URLs", [TIME_HEADER, "Publication", "RSS feed", "URL", "Title"], [[started] + [s[k] for k in ["Publication", "RSS feed", "URL", "Title"]] for s in state["samples"]])
+    url_details.column_dimensions['A'].width = 30
     for row in url_details.iter_rows(min_row=2, max_col=1):
-        row[0].number_format = 'd-mmm-yy'
+        row[0].number_format = EXCEL_TIME_FORMAT
     errors = state["errors"] + [{"Publication": r["Publication"], "Stage": r["Device"] + " / " + r["URL"], "Error": r["Error"]} for r in state["results"] if r["Status"] != "OK"]
     table_sheet(wb, "Errors", ["Publication", "Stage", "Error"], [[e[k] for k in ["Publication", "Stage", "Error"]] for e in errors])
     notes = [[name, good, moderate, "Above moderate maximum"] for name, _, _, _, good, moderate in FIELD]
@@ -500,7 +502,8 @@ def write_reports(state, folder):
               ["Field data", "75th percentile, rolling 28-day real-user data", "Origin data describes the whole origin", "N/A means unavailable, never zero"],
               ["Lighthouse", "Single lab run; results may vary", "TBT is not INP", "Field and lab values are separate"],
               ["Sampling", "Without replacement within each feed", "Different runs can repeat articles", "Raw feeds and API responses saved beside reports"]]
-    notes.append(['Dates', 'Publication and URL sheets use India time', 'One row per sampled article', 'Publication row 4 corresponds to URL row 2; subsequent rows follow the same order'])
+    notes.append(['Run time', format_ist(state['started']), 'Finished (IST)', format_ist(state['finished']) if state.get('finished') else 'N/A'])
+    notes.append(['Dates and times', 'Publication and URL sheets show the actual run start in IST (UTC+05:30)', 'One row per sampled article', 'Publication row 4 corresponds to URL row 2; subsequent rows follow the same order'])
     table_sheet(wb, "Notes", ["Metric / note", "Good maximum / value", "Moderate maximum / detail", "Poor / note"], notes)
     wb.save(folder / "report.xlsx")
     esc = lambda v: html.escape(display(v), quote=True)
@@ -519,7 +522,10 @@ def write_reports(state, folder):
     page = '<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>RSS PageSpeed report</title><style>' + STYLE + '</style><main>'
     if not any(any(r.get(k) is not None for k in METRICS) for r in state['results']):
         page += '<div class="panel error"><h1>No measurements collected</h1><p>This run failed. The tables below contain diagnostic details, not valid performance measurements. Retry the analysis after addressing the listed errors.</p></div>'
-    page += f'<h1>RSS PageSpeed report</h1><p>{esc(state["status"])} · {esc(state["started"])} · Seed {esc(state["seed"])}</p><a class="button" href="report.xlsx">Download Excel</a><p>Real-user metrics are p75 over a rolling 28-day window. Origin data represents the whole site. N/A means unavailable. Lighthouse metrics are individual lab runs.</p><h2>Publication summary</h2>'
+    page += f'<h1>RSS PageSpeed report</h1><p>{esc(state["status"])} · Run started: {esc(format_ist(state["started"]))} · Seed {esc(state["seed"])}</p>'
+    if state.get('finished'):
+        page += f'<p>Run finished: {esc(format_ist(state["finished"]))}</p>'
+    page += '<a class="button" href="report.xlsx">Download Excel</a><p>Real-user metrics are p75 over a rolling 28-day window. Origin data represents the whole site. N/A means unavailable. Lighthouse metrics are individual lab runs.</p><h2>Publication summary</h2>'
     page += html_table(summary_headers, summaries)
     page += '<h2>Report by publication</h2><p>Mobile and Desktop results follow the Excel workbook. Open a sheet to view its results; scroll horizontally to see all metrics. N/A means a measurement was unavailable.</p>'
     page += workbook_preview_html(wb)

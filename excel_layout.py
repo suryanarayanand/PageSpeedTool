@@ -1,6 +1,5 @@
 """Populate the reference workbook layout with current, traceable measurements."""
 from copy import copy
-from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 from openpyxl import load_workbook
@@ -8,12 +7,24 @@ from openpyxl.comments import Comment
 from openpyxl.styles import Alignment, Font, PatternFill
 from openpyxl.utils import get_column_letter
 
+from report_time import EXCEL_TIME_FORMAT, TIME_HEADER, excel_time, format_ist
+
 TEMPLATE = Path(__file__).parent / 'templates' / 'reference_report.xlsx'
 
 
+def format_time_columns(book):
+    for sheet in book:
+        if sheet.title == 'BenchMark':
+            continue
+        sheet['A1'] = TIME_HEADER
+        sheet.column_dimensions['A'].width = 30
+        sheet.cell(2 if sheet.title == 'URL' else 4, 1).number_format = EXCEL_TIME_FORMAT
+    return book
+
+
 def reference_workbook(state, metrics, field_definitions, safe_cell):
-    book = load_workbook(TEMPLATE)
-    date = datetime.fromisoformat(state['started']).astimezone(timezone(timedelta(hours=5, minutes=30))).date()
+    book = format_time_columns(load_workbook(TEMPLATE))
+    started = excel_time(state['started'])
     publications = ['TH', 'BL', 'FL', 'SS']
     for site in state['config']['feeds']:
         if site not in publications:
@@ -26,11 +37,10 @@ def reference_workbook(state, metrics, field_definitions, safe_cell):
     for col, site in enumerate(publications, 2):
         urls.cell(1, col, site)
         urls.column_dimensions[get_column_letter(col)].width = 48
-    urls.column_dimensions['A'].width = 14
     urls.freeze_panes = 'B2'
     for index in range(max((len(v) for v in samples.values()), default=0)):
         row = index + 2
-        urls.cell(row, 1, date).number_format = 'd-mmm-yy'
+        urls.cell(row, 1, started).number_format = EXCEL_TIME_FORMAT
         urls.row_dimensions[row].height = 48
         for col, site in enumerate(publications, 2):
             if index < len(samples[site]):
@@ -43,12 +53,11 @@ def reference_workbook(state, metrics, field_definitions, safe_cell):
     urls.auto_filter.ref = f'A1:{get_column_letter(len(publications) + 1)}{max(2, urls.max_row)}'
     for site in publications:
         sheet = book[site]
-        # Date + 14 mobile metrics + 14 desktop metrics exactly match the old file.
+        # Keep the time in column A so the Mobile/Desktop metric columns stay aligned.
         styles = [copy(sheet.cell(4, col)._style) for col in range(1, 30)]
         sheet.freeze_panes = 'B4'
         sheet.sheet_view.zoomScale = 80
         sheet.row_dimensions[3].height = 34
-        sheet.column_dimensions['A'].width = 13
         sheet.print_title_rows = '1:3'
         sheet.page_setup.orientation = 'landscape'
         sheet.page_setup.paperSize = sheet.PAPERSIZE_A3
@@ -68,11 +77,11 @@ def reference_workbook(state, metrics, field_definitions, safe_cell):
                 cell.alignment = Alignment(horizontal='center', vertical='center')
                 cell.fill = PatternFill(fill_type=None)
             sheet.row_dimensions[row].height = 22
-            date_cell = sheet.cell(row, 1, date)
-            date_cell.number_format = 'd-mmm-yy'
+            date_cell = sheet.cell(row, 1, started)
+            date_cell.number_format = EXCEL_TIME_FORMAT
             url_col = get_column_letter(publications.index(site) + 2)
             date_cell.hyperlink = f"#'URL'!{url_col}{index + 2}"
-            date_cell.comment = Comment(f"Article {index + 1}: {sample['Title']}\n{sample['URL']}\nSee URL!{url_col}{index + 2}. Dates use India time.", 'PageSpeed Reporter')
+            date_cell.comment = Comment(f"Article {index + 1}: {sample['Title']}\n{sample['URL']}\nSee URL!{url_col}{index + 2}.\nRun started: {format_ist(state['started'])}", 'PageSpeed Reporter')
             for device, start in [('mobile', 2), ('desktop', 16)]:
                 audit = audits.get((site, sample['URL'], device), {})
                 for offset, name in enumerate(metrics):

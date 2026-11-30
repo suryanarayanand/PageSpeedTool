@@ -5,6 +5,8 @@ from urllib.parse import urlsplit
 
 from openpyxl.utils import get_column_letter
 
+from report_time import DISPLAY_TIME_FORMAT
+
 
 WORKBOOK_STYLE = """
 .workbook-report{margin:28px 0}.workbook-tabs{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0}
@@ -60,7 +62,9 @@ def workbook_preview_html(book):
                     continue
                 cell = sheet.cell(row, col)
                 value = cell.value
-                if isinstance(value, (datetime, date)):
+                if isinstance(value, datetime) and 'h' in cell.number_format.lower():
+                    label = value.strftime(DISPLAY_TIME_FORMAT)
+                elif isinstance(value, (datetime, date)):
                     label = value.strftime('%d-%b-%Y')
                 elif isinstance(value, float):
                     label = f'{value:.3f}'.rstrip('0').rstrip('.')

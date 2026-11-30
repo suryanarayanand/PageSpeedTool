@@ -98,6 +98,13 @@ The portal offers:
 - A cumulative Excel download containing all archived runs.
 - An Excel download for each individual run.
 
+The report tables and portal show actual run start dates and times in IST
+(UTC+05:30), including seconds, so morning and evening runs are distinguishable.
+Publishing rebuilds saved reports from their original timestamps; no new
+measurements are needed to add times to existing history. After pushing this
+format update, run the workflow with **Collect new measurements** disabled to
+republish existing data, or leave it enabled to collect another set of articles.
+
 The website contains generated HTML, Excel, and summarized JSON. Browser profiles, credentials, and raw browser evidence are excluded. All links work under the repository's project URL.
 
 ## Free-plan limits

@@ -1,5 +1,6 @@
 from html.parser import HTMLParser
 import json
+import os
 from pathlib import Path
 import re
 import shutil
@@ -165,6 +166,7 @@ function textNodes(node){return [node.textContent,...node.children.flatMap(textN
 async function main(){
   eval(input.source);await new Promise(resolve=>setImmediate(resolve));
   const dashboard={requests:[...requests],delay,html:elements['progressive-html'].href,excel:elements['progressive-excel'].href,
+    runTime:textNodes(elements.runs).find(text=>text.includes('checks with measurements')),
     error:textNodes(elements.runs).find(text=>text.includes('HTTP 429')),
     reportLinks:elements.runs.children[0].children.at(-1).children.map(node=>node.href)};
   let redirected;
@@ -178,7 +180,8 @@ main().catch(error=>{process.stderr.write(error.stack);process.exitCode=1;});
             result = subprocess.run([shutil.which('node'), '-e', fixture],
                                     input=json.dumps({'source': source, 'progressiveSource': progressive_source,
                                                       'summary': summary, 'runs': runs}),
-                                    text=True, encoding='utf-8', capture_output=True, check=True)
+                                    text=True, encoding='utf-8', capture_output=True, check=True,
+                                    env=dict(os.environ, TZ='America/Los_Angeles'))
             observed = json.loads(result.stdout)
             from urllib.parse import parse_qs, urlsplit
             for request in observed['dashboard']['requests']:
@@ -189,6 +192,9 @@ main().catch(error=>{process.stderr.write(error.stack);process.exitCode=1;});
             for target in [observed['dashboard']['html'], observed['dashboard']['excel']] + observed['dashboard']['reportLinks']:
                 self.assertEqual(parse_qs(urlsplit(target).query)['v'], [summary['updated']])
             self.assertEqual(observed['dashboard']['error'], 'PageSpeed service returned HTTP 429.')
+            self.assertIn('30 Oct 2026', observed['dashboard']['runTime'])
+            self.assertIn('12:00:00', observed['dashboard']['runTime'])
+            self.assertIn('IST', observed['dashboard']['runTime'])
             self.assertEqual(observed['dashboard']['delay'], 60000)
             self.assertEqual(urlsplit(observed['redirected']).path, '/PageSpeedTool/progressive/report.html')
             self.assertEqual(parse_qs(urlsplit(observed['redirected']).query)['v'], ['new-publication'])

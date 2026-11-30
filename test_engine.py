@@ -111,6 +111,7 @@ class ReporterTests(unittest.TestCase):
         page = client.get('/report-format')
         self.assertEqual(page.status_code, 200)
         self.assertIn(b'This is a blank format preview', page.data)
+        self.assertIn(b'Date &amp; time (IST)', page.data)
         for name in ('BenchMark', 'TH', 'BL', 'FL', 'SS', 'URL'):
             self.assertIn(f'<summary>{name}</summary>'.encode(), page.data)
         response = client.get('/report-template.xlsx')
@@ -119,6 +120,8 @@ class ReporterTests(unittest.TestCase):
         book = load_workbook(BytesIO(response.data))
         self.assertEqual(book.sheetnames, ['BenchMark', 'TH', 'BL', 'FL', 'SS', 'URL'])
         for name in ('TH', 'BL', 'FL', 'SS'):
+            self.assertEqual(book[name]['A1'].value, 'Date & time (IST)')
+            self.assertIn('hh:mm:ss AM/PM', book[name]['A4'].number_format)
             self.assertTrue(all(cell.value is None for row in book[name].iter_rows(min_row=4) for cell in row))
         book.close()
         response.close()
@@ -334,7 +337,7 @@ Emulated Moto G Power with Lighthouse 13.4.1
             self.assertEqual(wb['Results'].max_row, 5)
             self.assertEqual(wb['TH'].max_row, 5)
             self.assertTrue(wb['URLs']['E2'].value.startswith("'="))
-            self.assertEqual(wb['URLs']['A1'].value, 'Date')
+            self.assertEqual(wb['URLs']['A1'].value, 'Date & time (IST)')
             self.assertEqual(wb['URLs']['A2'].value, wb['URL']['A2'].value)
             self.assertEqual(wb['Results'].cell(2, 14).value, 90)
             self.assertEqual(wb.sheetnames[:6], ['BenchMark', 'TH', 'BL', 'FL', 'SS', 'URL'])
