@@ -95,9 +95,9 @@ def health():
 @app.get("/report-format")
 def report_format():
     from openpyxl import load_workbook
-    from excel_layout import TEMPLATE, format_time_columns
+    from excel_layout import TEMPLATE, format_reference_workbook
     from report_preview import workbook_preview_html
-    book = format_time_columns(load_workbook(TEMPLATE))
+    book = format_reference_workbook(load_workbook(TEMPLATE))
     try:
         return render_template('report_format.html', preview=workbook_preview_html(book), base_style=STYLE)
     finally:
@@ -107,8 +107,8 @@ def report_format():
 @app.get("/report-template.xlsx")
 def report_template():
     from openpyxl import load_workbook
-    from excel_layout import TEMPLATE, format_time_columns
-    book = format_time_columns(load_workbook(TEMPLATE))
+    from excel_layout import TEMPLATE, format_reference_workbook
+    book = format_reference_workbook(load_workbook(TEMPLATE))
     data = BytesIO()
     try:
         book.save(data)

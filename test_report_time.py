@@ -37,7 +37,7 @@ class ReportTimeTests(unittest.TestCase):
             self.assertIn('Run started: 30-Nov-2026 09:00:17 AM IST', page)
             self.assertIn('Run finished: 30-Nov-2026 09:12:44 AM IST', page)
             self.assertIn('30-Nov-2026 09:00:17 AM IST</td>', page)
-            self.assertEqual(json.loads((folder / 'report_layout.json').read_text())['version'], 4)
+            self.assertEqual(json.loads((folder / 'report_layout.json').read_text())['version'], engine.REPORT_LAYOUT_VERSION)
         self.assertEqual(json.dumps(state, sort_keys=True), original)
 
     def test_same_day_runs_have_distinct_times_and_keep_daily_averages_and_archived_data(self):

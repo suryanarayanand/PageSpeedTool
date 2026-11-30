@@ -3,6 +3,8 @@ from copy import copy
 from pathlib import Path
 
 from openpyxl import load_workbook
+from openpyxl.cell.rich_text import CellRichText, TextBlock
+from openpyxl.cell.text import InlineFont
 from openpyxl.comments import Comment
 from openpyxl.styles import Alignment, Font, PatternFill
 from openpyxl.utils import get_column_letter
@@ -12,18 +14,29 @@ from report_time import EXCEL_TIME_FORMAT, TIME_HEADER, excel_time, format_ist
 TEMPLATE = Path(__file__).parent / 'templates' / 'reference_report.xlsx'
 
 
-def format_time_columns(book):
+def format_reference_workbook(book):
     for sheet in book:
         if sheet.title == 'BenchMark':
             continue
         sheet['A1'] = TIME_HEADER
         sheet.column_dimensions['A'].width = 30
         sheet.cell(2 if sheet.title == 'URL' else 4, 1).number_format = EXCEL_TIME_FORMAT
+    legend = book['BenchMark']['A7']
+    legend.value = CellRichText(
+        'Performance score out of 100:  ',
+        TextBlock(InlineFont(b=True, color='CC0000'), '▲ 0–49 Poor'),
+        '    ',
+        TextBlock(InlineFont(b=True, color='B45309'), '■ 50–89 Needs improvement'),
+        '    ',
+        TextBlock(InlineFont(b=True, color='008A43'), '● 90–100 Good'),
+    )
+    legend.alignment = Alignment(horizontal='center', vertical='center', wrap_text=True)
+    book['BenchMark'].row_dimensions[7].height = 36
     return book
 
 
 def reference_workbook(state, metrics, field_definitions, safe_cell):
-    book = format_time_columns(load_workbook(TEMPLATE))
+    book = format_reference_workbook(load_workbook(TEMPLATE))
     started = excel_time(state['started'])
     publications = ['TH', 'BL', 'FL', 'SS']
     for site in state['config']['feeds']:

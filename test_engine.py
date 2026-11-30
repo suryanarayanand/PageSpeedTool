@@ -117,8 +117,13 @@ class ReporterTests(unittest.TestCase):
         response = client.get('/report-template.xlsx')
         self.assertEqual(response.status_code, 200)
         self.assertIn('attachment', response.headers['Content-Disposition'])
-        book = load_workbook(BytesIO(response.data))
+        book = load_workbook(BytesIO(response.data), rich_text=True)
         self.assertEqual(book.sheetnames, ['BenchMark', 'TH', 'BL', 'FL', 'SS', 'URL'])
+        legend = book['BenchMark']['A7'].value
+        for label, color in [('▲ 0–49 Poor', 'CC0000'), ('■ 50–89 Needs improvement', 'B45309'), ('● 90–100 Good', '008A43')]:
+            self.assertTrue(any(getattr(run, 'text', None) == label and run.font.color.rgb[-6:] == color for run in legend))
+            self.assertIn(('color:#' + color).encode(), page.data)
+            self.assertIn(label.encode(), page.data)
         for name in ('TH', 'BL', 'FL', 'SS'):
             self.assertEqual(book[name]['A1'].value, 'Date & time (IST)')
             self.assertIn('hh:mm:ss AM/PM', book[name]['A4'].number_format)
@@ -131,12 +136,15 @@ class ReporterTests(unittest.TestCase):
         from excel_layout import TEMPLATE
         from report_preview import workbook_preview_html
         from openpyxl.comments import Comment
+        from openpyxl.cell.rich_text import CellRichText, TextBlock
+        from openpyxl.cell.text import InlineFont
         book = load_workbook(TEMPLATE)
         book['TH']['B4'] = 2.3
         book['TH']['G4'] = 58
         book['TH']['B4'].comment = Comment('<img src=x onerror=alert(1)>', 'test')
         book['URL']['B2'] = '<script>alert(1)</script>'
         book['URL']['B2'].hyperlink = 'javascript:alert(1)'
+        book['BenchMark']['A7'] = CellRichText('Score: ', TextBlock(InlineFont(color='008A43'), '<img src=x onerror=alert(1)>'))
         page = workbook_preview_html(book)
         self.assertIn('colspan="14"', page)
         self.assertIn('background:#00B0F0', page)
@@ -144,6 +152,8 @@ class ReporterTests(unittest.TestCase):
         self.assertIn('>2.3</td>', page)
         self.assertIn('>58</td>', page)
         self.assertIn('&lt;script&gt;', page)
+        self.assertIn('color:#008A43', page)
+        self.assertIn('&lt;img src=x onerror=alert(1)&gt;', page)
         self.assertNotIn('<script>', page)
         self.assertNotIn('<img', page)
         self.assertNotIn('href="javascript:', page)

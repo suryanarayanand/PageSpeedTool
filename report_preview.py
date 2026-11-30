@@ -4,6 +4,7 @@ from html import escape
 from urllib.parse import urlsplit
 
 from openpyxl.utils import get_column_letter
+from openpyxl.cell.rich_text import CellRichText
 
 from report_time import DISPLAY_TIME_FORMAT
 
@@ -27,6 +28,22 @@ def _color(color):
         if len(value) == 6 and all(char in '0123456789abcdefABCDEF' for char in value):
             return '#' + value
     return None
+
+
+def _rich_text_html(value):
+    parts = []
+    for run in value:
+        if isinstance(run, str):
+            parts.append(escape(run))
+            continue
+        styles = []
+        color = _color(run.font.color)
+        if color:
+            styles.append('color:' + color)
+        if run.font.b:
+            styles.append('font-weight:700')
+        parts.append('<span style="' + ';'.join(styles) + '">' + escape(run.text) + '</span>')
+    return ''.join(parts)
 
 
 def workbook_preview_html(book):
@@ -70,7 +87,7 @@ def workbook_preview_html(book):
                     label = f'{value:.3f}'.rstrip('0').rstrip('.')
                 else:
                     label = '' if value is None else str(value)
-                content = escape(label) or '&nbsp;'
+                content = (_rich_text_html(value) if isinstance(value, CellRichText) else escape(label)) or '&nbsp;'
                 if cell.hyperlink:
                     target = cell.hyperlink.target or ''
                     if urlsplit(target).scheme in {'http', 'https'}:

@@ -15,7 +15,7 @@ from openpyxl.comments import Comment
 from openpyxl.styles import Alignment, Font, PatternFill
 from openpyxl.utils import get_column_letter
 
-from excel_layout import TEMPLATE, format_time_columns, reference_workbook
+from excel_layout import TEMPLATE, format_reference_workbook, reference_workbook
 from report_preview import workbook_preview_html
 from report_time import EXCEL_TIME_FORMAT, TIME_HEADER, excel_time, format_ist, ist_datetime
 from storage import DATA_ROOT, OUTPUT
@@ -79,7 +79,7 @@ def _archive(state, folder):
 def cumulative_workbook(states):
     from engine import METRICS, FIELD, safe_cell, table_sheet
 
-    book = format_time_columns(load_workbook(TEMPLATE))
+    book = format_reference_workbook(load_workbook(TEMPLATE))
     publications = ['TH', 'BL', 'FL', 'SS']
     for state in states:
         for site in state['config']['feeds']:
@@ -216,8 +216,10 @@ def _publish(folder):
             '<a href="/">← Back to portal</a><h1>Daily Core Web Vitals history</h1>'
             f'<p>{summary["days"]} days · {summary["runs"]} runs · {summary["articles"]} articles · '
             f'{summary["measured_checks"]}/{summary["checks"]} checks with measurements.</p>'
-            '<p>Each article-count run adds dated rows. Earlier results are retained. N/A means a measurement was unavailable. '
-            'Dates and times show the actual run start in IST (UTC+05:30); the date and time cell identifies the source run. Different runs may use different sampled articles.</p>'
+            '<p>Each run adds rows for the selected articles and preserves earlier results. '
+            'N/A indicates that no measurement is available for that entry. '
+            'Dates and times show when the run started in Indian Standard Time (IST). '
+            'Run IDs distinguish individual runs. Sampled articles may vary between runs.</p>'
             '<a class="button" href="report.xlsx">Download progressive Excel</a>'
             + workbook_preview_html(book) + '<h2>Run history</h2><div class="scroll"><table><thead><tr>'
             '<th>Date &amp; time (IST)</th><th>Run</th><th>Status</th><th>Details</th></tr></thead><tbody>'

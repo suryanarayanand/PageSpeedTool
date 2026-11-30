@@ -78,6 +78,12 @@ The portal starts checks when you click **Generate report**. No clock schedule i
 
 The portal's **Preview report format** link shows the primary workbook sheets, including the merged Mobile/Desktop headers, metric order, and cell colours. **Download Excel template** provides a blank workbook in this format. Each run's HTML report also includes the same publication tables, rendered from the cells written to its Excel file; detailed audit evidence follows below.
 
+The BenchMark Performance score legend uses **red ▲ 0–49 Poor**, **orange
+■ 50–89 Needs improvement**, and **green ● 90–100 Good**, matching the
+[Lighthouse score bands](https://developer.chrome.com/docs/lighthouse/performance/performance-scoring#how-scores-are-color-coded).
+The colours, symbols, and labels are included in the portal, generated HTML,
+and downloaded Excel reports.
+
 Every run creates `reports/<UTC timestamp>_<unique ID>/`:
 
 - `report.xlsx`: starts with **BenchMark, TH, BL, FL, SS, URL**, matching the reference's primary tabs. Publication sheets keep Date & time (IST) in A, Mobile in B–O, Desktop in P–AC, the three merged header rows, cyan/yellow device colours, and original metric labels. Column A is widened to display the timestamp; metric column widths are preserved. The BenchMark sheet preserves the original reference guide. FL is labelled not configured when no FL feed is supplied. Summary, Results, URLs, Errors and Notes follow the primary tabs. Numeric measurements remain numeric; benchmark colours highlight field metrics and scores. Core Web Vitals Passed/Failed assessments are excluded from both Excel and HTML reports.
