@@ -22,7 +22,9 @@ On Windows:
 
 The dependencies are available on this computer (Waitress and Playwright are installed in this tool's `vendor` folder). Chrome must be installed for website collection. On another computer, install Python and Chrome and run `python -m pip install -r requirements.txt` from this folder first.
 
-The six feeds supplied for TH, BL and SS are configured in `config.json`. Each publication's default and section feed are merged; duplicate article URLs (ignoring fragments) are removed. The default is **one article per publication, mobile and desktop: six audits**. Article count is per publication, not per feed. Sampling is without replacement within a run; later runs may select the same article. Edit feed URLs under **Advanced settings**, one URL per line. Add other publications in `config.json` when needed.
+The eight feeds supplied for TH, BL, FL and SS are configured in `config.json`. Each publication's default and section feed are merged; duplicate article URLs (ignoring fragments) are removed. The default is **one article per publication, mobile and desktop: eight audits**. Article count is per publication, not per feed. Sampling is without replacement within a run; later runs may select the same article. Edit feed URLs under **Advanced settings**, one URL per line. Add other publications in `config.json` when needed.
+
+To start all four publications directly on your Mac, double-click `Run_All_Four_PageSpeed.command`. It uses your local collector settings, shows progress in Terminal, saves individual and cumulative reports, and opens the finished report. Wait for any active audit to finish first. RSS and PageSpeed collection require internet, but GitHub is not needed. Saved HTML and Excel reports can be viewed offline.
 
 ## Default collection: PageSpeed website
 

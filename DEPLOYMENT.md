@@ -33,16 +33,17 @@ publications for a run. For example:
 {"BL": ["https://www.thehindubusinessline.com/markets/feeder/default.rss"]}
 ```
 
-Unspecified publications keep their configured feeds. To add a publication such
-as `FL`, supply its feed in this JSON and include `FL` in **Publications**. These
+Unspecified publications keep their configured feeds. To add another publication,
+supply its feed in this JSON and include its code in **Publications**. These
 inputs do not edit `config.json` or historical report values. To permanently
 change feed configuration, use the portal's **feed configuration** link, edit
 `config.json` on GitHub, and commit the change.
 
 Runs finish after the selected article/device checks. Each completed run adds dated rows to the progressive report. Google failures remain N/A, alongside earlier valid results. Source snapshots are preserved in `report-history`; rebuilding the same run does not duplicate it. The application source branch is not modified by data updates.
 
-Frontline must have an RSS feed supplied in the RSS input, the
-`PAGESPEED_RSS_FEEDS` repository variable, or `config.json` before `FL` can be selected.
+Frontline (`FL`) is configured with its home and politics RSS feeds alongside
+TH, BL and SS. The default selection includes all four publications. The
+`/rssfeeds/` page is a feed directory and is not used as an RSS feed.
 
 ## Daily updates
 
@@ -73,7 +74,7 @@ Set these repository **Settings → Secrets and variables → Actions → Variab
 | --- | --- | --- |
 | `PAGESPEED_DAILY_ENABLED` | Enabled | Set `false` for manual runs only |
 | `PAGESPEED_ARTICLES_PER_PUBLICATION` | `1` | Requested articles for each selected publication |
-| `PAGESPEED_PUBLICATIONS` | `TH,BL,SS` | Configured publications to sample |
+| `PAGESPEED_PUBLICATIONS` | `TH,BL,FL,SS` | Configured publications to sample |
 | `PAGESPEED_DEVICES` | `both` | `both`, `mobile`, or `desktop` |
 | `PAGESPEED_COLLECTOR` | `auto` | `auto`, `api`, or `browser` |
 | `PAGESPEED_RSS_FEEDS` | Empty | Optional publication-to-feed JSON, in the same format as the manual RSS input |
@@ -82,6 +83,9 @@ Manual form inputs apply to that run. A blank RSS input uses `PAGESPEED_RSS_FEED
 when set; enter `{}` to use only `config.json` for a manual run. Repository
 variables control scheduled runs. GitHub may require re-enabling schedules on
 forks or inactive repositories.
+
+If `PAGESPEED_PUBLICATIONS` is already set, update it to `TH,BL,FL,SS` to include
+Frontline in scheduled runs; an existing variable overrides the workflow default.
 
 Optional repository **Secrets** are `PAGESPEED_API_KEY` and `CRUX_API_KEY`. Enable the relevant Google APIs before using those keys. They are never entered into the public website or committed to the history branch. The browser collector can operate without these keys.
 

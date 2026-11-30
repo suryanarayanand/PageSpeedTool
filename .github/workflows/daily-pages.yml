@@ -9,9 +9,9 @@ name: Daily PageSpeed reports
         default: 1
         type: number
       publications:
-        description: Publications, comma-separated (TH, BL, SS)
+        description: Publications, comma-separated (TH, BL, FL, SS)
         required: true
-        default: TH,BL,SS
+        default: TH,BL,FL,SS
         type: string
       devices:
         description: Devices
@@ -63,7 +63,7 @@ jobs:
       PAGESPEED_API_KEY: ${{ secrets.PAGESPEED_API_KEY }}
       CRUX_API_KEY: ${{ secrets.CRUX_API_KEY }}
       ARTICLE_COUNT: ${{ (github.event_name == 'workflow_dispatch' && format('{0}', inputs.article_count)) || vars.PAGESPEED_ARTICLES_PER_PUBLICATION || '1' }}
-      PUBLICATIONS: ${{ inputs.publications || vars.PAGESPEED_PUBLICATIONS || 'TH,BL,SS' }}
+      PUBLICATIONS: ${{ inputs.publications || vars.PAGESPEED_PUBLICATIONS || 'TH,BL,FL,SS' }}
       DEVICES: ${{ inputs.devices || vars.PAGESPEED_DEVICES || 'both' }}
       COLLECTOR: ${{ inputs.collector || vars.PAGESPEED_COLLECTOR || 'auto' }}
       RSS_FEEDS: ${{ inputs.rss_feeds || vars.PAGESPEED_RSS_FEEDS || '' }}

@@ -60,7 +60,7 @@ class StaticCloudTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             audit_config({'ARTICLE_COUNT': '0'})
         with self.assertRaises(ValueError):
-            audit_config({'PUBLICATIONS': 'FL'})
+            audit_config({'PUBLICATIONS': 'UNKNOWN'})
 
     def test_cloud_run_can_change_feeds_and_add_a_publication_without_editing_saved_config(self):
         from cloud_audit import ROOT
