@@ -12,6 +12,8 @@ server.pid
 !.env.cloud.example
 *.tar.gz
 _site/
+.wrangler/
+node_modules/
 .pagespeed-data/
 artifacts/
 cloud_diagnostics/

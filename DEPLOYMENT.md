@@ -1,5 +1,9 @@
 # Free public report portal
 
+For a separate report URL while GitHub continues the automatic audits, see
+[Cloudflare setup](CLOUDFLARE_SETUP.md). The workflow can publish the same generated
+bundle to both hosts after each run.
+
 Use **GitHub Pages + GitHub Actions in a public repository**. GitHub hosts the report website, and Actions collects measurements headlessly in the cloud. Your Mac can be off. Anyone with the website link can inspect dated results and download Excel without signing in.
 
 GitHub documents [free Pages availability for public repositories](https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages) and [free standard Actions runners for public repositories](https://docs.github.com/en/billing/concepts/product-billing/github-actions). The workflow uses standard `windows-latest` and `ubuntu-latest` runners and refuses to run in a private repository. It declares no paid server or persistent disk. Source code and report snapshots in this repository will be public.

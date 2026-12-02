@@ -110,7 +110,7 @@ jobs:
     permissions:
       pages: write
       id-token: write
-      actions: write
+      actions: read
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
@@ -139,8 +139,58 @@ jobs:
           with Path(os.environ['GITHUB_STEP_SUMMARY']).open('a', encoding='utf-8') as summary:
               summary.write('\n\n'.join(links) + '\n')
           PY
+  deploy_cloudflare:
+    name: Publish the separate progressive report
+    needs: build
+    if: vars.PAGESPEED_CLOUDFLARE_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - name: Check out the publishing configuration
+        uses: actions/checkout@v7
+      - name: Check Cloudflare setup
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          if [ -z "$CLOUDFLARE_API_TOKEN" ] || [ -z "$CLOUDFLARE_ACCOUNT_ID" ]; then
+            echo '::error::Add CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID as repository secrets before enabling Cloudflare publishing.'
+            exit 1
+          fi
+      - name: Download the generated report bundle
+        uses: actions/download-artifact@v8
+        with:
+          name: github-pages
+          path: site-artifact
+      - name: Prepare the free Cloudflare site
+        run: |
+          mkdir -p _site
+          tar -xf site-artifact/artifact.tar -C _site
+          python3 cloudflare_publish.py prepare _site --from-pages-artifact
+      - name: Publish the separate report URL
+        id: cloudflare
+        uses: cloudflare/wrangler-action@v4
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          wranglerVersion: '4'
+          command: deploy --config wrangler.jsonc
+      - name: Show the separate report links
+        env:
+          CLOUDFLARE_DEPLOYMENT_URL: ${{ steps.cloudflare.outputs.deployment-url }}
+        run: python3 cloudflare_publish.py summary
+
+  cleanup:
+    name: Remove the temporary report artifact
+    needs: [build, deploy, deploy_cloudflare]
+    if: always() && needs.build.result == 'success' && needs.deploy.result == 'success' && (needs.deploy_cloudflare.result == 'success' || needs.deploy_cloudflare.result == 'skipped') && needs.build.outputs.artifact_id != ''
+    runs-on: ubuntu-latest
+    permissions:
+      actions: write
+    steps:
       - name: Remove the temporary deployment artifact
-        if: success() && needs.build.outputs.artifact_id != ''
         env:
           GH_TOKEN: ${{ github.token }}
           ARTIFACT_ID: ${{ needs.build.outputs.artifact_id }}

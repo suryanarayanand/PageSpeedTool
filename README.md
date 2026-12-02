@@ -13,6 +13,10 @@ cd ~/PageSpeedTool-main
 
 Audits run headlessly by default, including on Mac. For a free public cloud URL, use **GitHub Pages + GitHub Actions** as described in [DEPLOYMENT.md](DEPLOYMENT.md). The public portal shows dated history and Excel downloads; audits run on GitHub's cloud runners by article count. The website collector needs no API key. The optional Docker deployment supports an existing server and administrator-protected management controls.
 
+To view the progressive report at a separate free URL while GitHub keeps running
+the scheduled audits, follow [Cloudflare setup](CLOUDFLARE_SETUP.md). GitHub can
+automatically publish the same report bundle to Cloudflare after every run.
+
 On Windows:
 
 1. Double-click `Start_PageSpeed_Reporter.bat`.
