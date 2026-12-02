@@ -79,6 +79,21 @@ token. It requires internet access from normal macOS Terminal. This initial
 publication still needs the repository secrets above for subsequent automatic
 GitHub publications.
 
+After the initial report is visible, double-click the Desktop
+`Connect Cloudflare Schedule.command` launcher to complete those remaining steps.
+It pushes the prepared source with the existing Git launcher, reads the same
+private settings file, encrypts both values with GitHub's repository public key,
+stores the repository secrets, enables `PAGESPEED_CLOUDFLARE_ENABLED`, and requests
+a publication of existing history. It uses the GitHub credential saved by Git;
+that credential needs Secrets, Variables and Actions write access in addition to
+the Contents and Workflows access required to push. If access is missing, use the
+manual Settings steps above. The token is never printed or committed.
+PyNaCl, used for GitHub's documented secret encryption, is installed into a
+temporary environment that is removed when the launcher closes. This dependency
+is not needed by the application or scheduled audits. A successful setup writes
+`artifacts/cloudflare-schedule-setup.json`; the GitHub deployment job must still
+succeed before automatic publication has been verified.
+
 ```bash
 .venv/bin/python publish_static.py _site --repository suryanarayanand/PageSpeedTool
 .venv/bin/python cloudflare_publish.py prepare _site
