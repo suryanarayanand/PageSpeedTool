@@ -69,6 +69,16 @@ deployment retention. Platform free-plan terms and limits still apply.
 
 ## Local checks
 
+If you prefer entering your token in a local file, use
+`~/Desktop/PageSpeed Cloudflare Settings.txt` and then double-click
+`Publish Cloudflare Report.command` on the Desktop. The file is outside the
+project repository and its permissions are restricted to your macOS user.
+The launcher fetches current canonical cloud history, builds reports in a
+temporary folder, and deploys without collecting measurements or printing the
+token. It requires internet access from normal macOS Terminal. This initial
+publication still needs the repository secrets above for subsequent automatic
+GitHub publications.
+
 ```bash
 .venv/bin/python publish_static.py _site --repository suryanarayanand/PageSpeedTool
 .venv/bin/python cloudflare_publish.py prepare _site
