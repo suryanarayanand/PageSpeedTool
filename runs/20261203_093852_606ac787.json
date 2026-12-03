@@ -1,0 +1,100 @@
+{
+  "config": {
+    "collector": "api",
+    "feeds": {
+      "BL": [
+        "https://www.thehindubusinessline.com/feeder/default.rss",
+        "https://www.thehindubusinessline.com/markets/feeder/default.rss"
+      ]
+    },
+    "sample_size": 1,
+    "seed": null,
+    "strategies": [
+      "mobile",
+      "desktop"
+    ]
+  },
+  "errors": [],
+  "finished": "2026-12-03T09:42:51+00:00",
+  "id": "20261203_093852_606ac787",
+  "message": "Partial report: 1/2 complete checks. Available measurements are saved; review the missing values.",
+  "results": [
+    {
+      "Accessibility": null,
+      "Best Practices": null,
+      "CLS": null,
+      "CWV assessment": "Unavailable",
+      "Collection method": "PageSpeed API",
+      "Device": "mobile",
+      "Error": "Network request exceeded its total time limit (120s).",
+      "FCP (s)": null,
+      "Field URL": "",
+      "Field period": "",
+      "Field source": "Unavailable",
+      "Final URL": "",
+      "INP (ms)": null,
+      "LCP (s)": null,
+      "Lab CLS": null,
+      "Lab FCP (s)": null,
+      "Lab LCP (s)": null,
+      "Lab Speed Index (s)": null,
+      "Lab TBT (ms)": null,
+      "Lighthouse version": "",
+      "Measured UTC": "2026-12-03T09:40:53+00:00",
+      "PageSpeed link": "https://pagespeed.web.dev/analysis?url=https%3A%2F%2Fwww.thehindubusinessline.com%2Fmarkets%2Fforex%2Findias-forex-reserves-gain-467-billion-in-first-half-of-fy27-despite-valuation-losses%2Farticle71765666.ece&form_factor=mobile",
+      "Performance": null,
+      "Publication": "BL",
+      "RSS feed": "https://www.thehindubusinessline.com/markets/feeder/default.rss",
+      "SEO": null,
+      "Status": "Error",
+      "TTFB (s)": null,
+      "Title": "India’s forex reserves gain $46.7 billion in first half of FY27 despite valuation losses",
+      "URL": "https://www.thehindubusinessline.com/markets/forex/indias-forex-reserves-gain-467-billion-in-first-half-of-fy27-despite-valuation-losses/article71765666.ece",
+      "Warnings": "; Real-user data unavailable. Configure CRUX_API_KEY to query CrUX directly."
+    },
+    {
+      "Accessibility": 74.0,
+      "Best Practices": 54.0,
+      "CLS": 0.02,
+      "CWV assessment": "Passed",
+      "Collection method": "PageSpeed API",
+      "Device": "desktop",
+      "Error": "",
+      "FCP (s)": 0.952,
+      "Field URL": "https://www.thehindubusinessline.com",
+      "Field period": "",
+      "Field source": "PSI / URL",
+      "Final URL": "https://www.thehindubusinessline.com/markets/forex/indias-forex-reserves-gain-467-billion-in-first-half-of-fy27-despite-valuation-losses/article71765666.ece",
+      "INP (ms)": 106.0,
+      "LCP (s)": 1.566,
+      "Lab CLS": 0.002499365035875846,
+      "Lab FCP (s)": 0.2930032059447284,
+      "Lab LCP (s)": 0.2930032059447284,
+      "Lab Speed Index (s)": 1.9561672358882785,
+      "Lab TBT (ms)": 2814.2489896969955,
+      "Lighthouse version": "13.6.0",
+      "Measured UTC": "2026-12-03T09:41:56.264Z",
+      "PageSpeed link": "https://pagespeed.web.dev/analysis?url=https%3A%2F%2Fwww.thehindubusinessline.com%2Fmarkets%2Fforex%2Findias-forex-reserves-gain-467-billion-in-first-half-of-fy27-despite-valuation-losses%2Farticle71765666.ece&form_factor=desktop",
+      "Performance": 66.0,
+      "Publication": "BL",
+      "RSS feed": "https://www.thehindubusinessline.com/markets/feeder/default.rss",
+      "SEO": 77.0,
+      "Status": "OK",
+      "TTFB (s)": 0.45,
+      "Title": "India’s forex reserves gain $46.7 billion in first half of FY27 despite valuation losses",
+      "URL": "https://www.thehindubusinessline.com/markets/forex/indias-forex-reserves-gain-467-billion-in-first-half-of-fy27-despite-valuation-losses/article71765666.ece",
+      "Warnings": ""
+    }
+  ],
+  "samples": [
+    {
+      "Publication": "BL",
+      "RSS feed": "https://www.thehindubusinessline.com/markets/feeder/default.rss",
+      "Title": "India’s forex reserves gain $46.7 billion in first half of FY27 despite valuation losses",
+      "URL": "https://www.thehindubusinessline.com/markets/forex/indias-forex-reserves-gain-467-billion-in-first-half-of-fy27-despite-valuation-losses/article71765666.ece"
+    }
+  ],
+  "seed": 2993524789,
+  "started": "2026-12-03T09:38:52+00:00",
+  "status": "Partial"
+}
