@@ -1,0 +1,100 @@
+{
+  "config": {
+    "collector": "api",
+    "feeds": {
+      "BL": [
+        "https://www.thehindubusinessline.com/feeder/default.rss",
+        "https://www.thehindubusinessline.com/markets/feeder/default.rss"
+      ]
+    },
+    "sample_size": 1,
+    "seed": null,
+    "strategies": [
+      "mobile",
+      "desktop"
+    ]
+  },
+  "errors": [],
+  "finished": "2026-12-03T07:40:04+00:00",
+  "id": "20261203_073602_47ca5d72",
+  "message": "No measurements collected. See failure details and retry.",
+  "results": [
+    {
+      "Accessibility": null,
+      "Best Practices": null,
+      "CLS": null,
+      "CWV assessment": "Unavailable",
+      "Collection method": "PageSpeed API",
+      "Device": "mobile",
+      "Error": "Network request exceeded its total time limit (120s).",
+      "FCP (s)": null,
+      "Field URL": "",
+      "Field period": "",
+      "Field source": "Unavailable",
+      "Final URL": "",
+      "INP (ms)": null,
+      "LCP (s)": null,
+      "Lab CLS": null,
+      "Lab FCP (s)": null,
+      "Lab LCP (s)": null,
+      "Lab Speed Index (s)": null,
+      "Lab TBT (ms)": null,
+      "Lighthouse version": "",
+      "Measured UTC": "2026-12-03T07:38:04+00:00",
+      "PageSpeed link": "https://pagespeed.web.dev/analysis?url=https%3A%2F%2Fwww.thehindubusinessline.com%2Fmarkets%2Fgold%2F15-fall-in-gold-prices-could-trigger-panic-warn-lenders%2Farticle71719017.ece&form_factor=mobile",
+      "Performance": null,
+      "Publication": "BL",
+      "RSS feed": "https://www.thehindubusinessline.com/markets/feeder/default.rss",
+      "SEO": null,
+      "Status": "Error",
+      "TTFB (s)": null,
+      "Title": "15% fall in gold prices could trigger panic, warn lenders",
+      "URL": "https://www.thehindubusinessline.com/markets/gold/15-fall-in-gold-prices-could-trigger-panic-warn-lenders/article71719017.ece",
+      "Warnings": "; Real-user data unavailable. Configure CRUX_API_KEY to query CrUX directly."
+    },
+    {
+      "Accessibility": null,
+      "Best Practices": null,
+      "CLS": null,
+      "CWV assessment": "Unavailable",
+      "Collection method": "PageSpeed API",
+      "Device": "desktop",
+      "Error": "Network request exceeded its total time limit (120s).",
+      "FCP (s)": null,
+      "Field URL": "",
+      "Field period": "",
+      "Field source": "Unavailable",
+      "Final URL": "",
+      "INP (ms)": null,
+      "LCP (s)": null,
+      "Lab CLS": null,
+      "Lab FCP (s)": null,
+      "Lab LCP (s)": null,
+      "Lab Speed Index (s)": null,
+      "Lab TBT (ms)": null,
+      "Lighthouse version": "",
+      "Measured UTC": "2026-12-03T07:40:04+00:00",
+      "PageSpeed link": "https://pagespeed.web.dev/analysis?url=https%3A%2F%2Fwww.thehindubusinessline.com%2Fmarkets%2Fgold%2F15-fall-in-gold-prices-could-trigger-panic-warn-lenders%2Farticle71719017.ece&form_factor=desktop",
+      "Performance": null,
+      "Publication": "BL",
+      "RSS feed": "https://www.thehindubusinessline.com/markets/feeder/default.rss",
+      "SEO": null,
+      "Status": "Error",
+      "TTFB (s)": null,
+      "Title": "15% fall in gold prices could trigger panic, warn lenders",
+      "URL": "https://www.thehindubusinessline.com/markets/gold/15-fall-in-gold-prices-could-trigger-panic-warn-lenders/article71719017.ece",
+      "Warnings": "; Real-user data unavailable. Configure CRUX_API_KEY to query CrUX directly."
+    }
+  ],
+  "samples": [
+    {
+      "Publication": "BL",
+      "RSS feed": "https://www.thehindubusinessline.com/markets/feeder/default.rss",
+      "Title": "15% fall in gold prices could trigger panic, warn lenders",
+      "URL": "https://www.thehindubusinessline.com/markets/gold/15-fall-in-gold-prices-could-trigger-panic-warn-lenders/article71719017.ece"
+    }
+  ],
+  "seed": 2960504459,
+  "started": "2026-12-03T07:36:02+00:00",
+  "status": "Failed"
+}
