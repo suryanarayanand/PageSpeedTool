@@ -11,10 +11,12 @@ DEFAULTS = {
     'mobile_results_seconds': 300,
     'desktop_results_seconds': 480,
     'poll_seconds': 5,
-    # PageSpeed API: per-attempt deadline, attempts per check, pause between attempts.
+    # PageSpeed API: per-attempt deadline, attempts per check, and the pause
+    # before a retry for each device.
     'api_request_seconds': 900,
     'api_attempts': 3,
-    'api_retry_pause_seconds': 120,
+    'api_retry_pause_mobile_seconds': 300,
+    'api_retry_pause_desktop_seconds': 480,
 }
 
 
