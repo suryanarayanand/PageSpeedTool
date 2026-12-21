@@ -55,6 +55,11 @@ jobs:
       contents: write
     outputs:
       artifact_id: ${{ steps.upload.outputs.artifact_id }}
+      measurements_ready: ${{ steps.audit.outputs.measurements_ready }}
+      measurement_status: ${{ steps.audit.outputs.measurement_status }}
+      measured_checks: ${{ steps.audit.outputs.measured_checks }}
+      total_checks: ${{ steps.audit.outputs.total_checks }}
+      publish_ready: ${{ (github.event_name == 'workflow_dispatch' && !inputs.run_audit) || steps.audit.outputs.measurements_ready == 'true' }}
     env:
       PAGESPEED_DATA_DIR: ${{ github.workspace }}/.pagespeed-data
       PAGESPEED_CLOUD: '1'
@@ -91,21 +96,49 @@ jobs:
           (env.COLLECTOR == 'browser' || (env.COLLECTOR == 'auto' && env.PAGESPEED_API_KEY == ''))
         run: python -m playwright install --with-deps chromium
       - name: Run the selected article count
+        id: audit
         if: github.event_name != 'workflow_dispatch' || inputs.run_audit
         run: python cloud_audit.py
       - name: Preserve dated report history
         run: python pages_history.py push
       - name: Build the public portal
+        if: (github.event_name == 'workflow_dispatch' && !inputs.run_audit) || steps.audit.outputs.measurements_ready == 'true'
         run: python publish_static.py _site --repository "$GITHUB_REPOSITORY"
       - name: Upload the report site
         id: upload
+        if: (github.event_name == 'workflow_dispatch' && !inputs.run_audit) || steps.audit.outputs.measurements_ready == 'true'
         uses: actions/upload-pages-artifact@v4
         with:
           path: _site
           retention-days: 1
 
+  measurement_quality:
+    name: Verify collected measurements
+    needs: build
+    if: github.event_name != 'workflow_dispatch' || inputs.run_audit
+    runs-on: ubuntu-latest
+    steps:
+      - name: Require complete Lighthouse results before publication
+        env:
+          MEASUREMENTS_READY: ${{ needs.build.outputs.measurements_ready }}
+          MEASUREMENT_STATUS: ${{ needs.build.outputs.measurement_status }}
+          MEASURED_CHECKS: ${{ needs.build.outputs.measured_checks }}
+          TOTAL_CHECKS: ${{ needs.build.outputs.total_checks }}
+        run: |
+          python3 - <<'PY'
+          import os
+          ready = os.environ['MEASUREMENTS_READY'] == 'true'
+          print('Measurement status:', os.environ['MEASUREMENT_STATUS'])
+          print('Checks with data:', os.environ['MEASURED_CHECKS'] + '/' + os.environ['TOTAL_CHECKS'])
+          if not ready:
+              print('::error::Collection is incomplete. Failure details were saved in report-history. The previous published report is retained. Resolve the recorded error before retrying.')
+              raise SystemExit(1)
+          print('All requested checks have complete Lighthouse measurements.')
+          PY
+
   deploy:
     needs: build
+    if: needs.build.outputs.publish_ready == 'true'
     runs-on: ubuntu-latest
     permissions:
       pages: write
@@ -142,7 +175,7 @@ jobs:
   deploy_cloudflare:
     name: Publish the separate progressive report
     needs: build
-    if: vars.PAGESPEED_CLOUDFLARE_ENABLED == 'true'
+    if: vars.PAGESPEED_CLOUDFLARE_ENABLED == 'true' && needs.build.outputs.publish_ready == 'true'
     runs-on: ubuntu-latest
     permissions:
       contents: read

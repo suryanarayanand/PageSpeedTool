@@ -1,5 +1,6 @@
 """Run the chosen article count on a cloud runner, without a client browser."""
 import json
+import math
 import os
 from html import escape
 from pathlib import Path
@@ -40,15 +41,33 @@ def audit_config(environment=None):
     return validate_config(config)
 
 
+def measurements_ready(state):
+    rows = state.get('results', [])
+    expected = len(state.get('samples', [])) * len(state.get('config', {}).get('strategies', []))
+    return (expected > 0 and len(rows) == expected and state.get('status') == 'Complete'
+            and not state.get('errors') and all(row.get('Status') == 'OK' and
+                all(type(row.get(metric)) in (int, float) and math.isfinite(row[metric])
+                    for metric in METRICS[5:]) for row in rows))
+
+
 def summarize_audit(state):
     rows = state['results']
     measured = sum(any(row.get(metric) is not None for metric in METRICS) for row in rows)
     errors = list(dict.fromkeys(str(row['Error']) for row in rows + state.get('errors', []) if row.get('Error')))
+    ready = measurements_ready(state)
+    output = os.getenv('GITHUB_OUTPUT')
+    if output:
+        status = state['status'] if state['status'] in {'Complete', 'Partial', 'Failed'} else 'Unknown'
+        with Path(output).open('a', encoding='utf-8') as handle:
+            handle.write('measurements_ready=' + str(ready).lower() + '\n')
+            handle.write('measurement_status=' + status + '\n')
+            handle.write('measured_checks=' + str(measured) + '\n')
+            handle.write('total_checks=' + str(len(rows)) + '\n')
     print('Measurement status:', state['status'], '| Checks with measurements:', str(measured) + '/' + str(len(rows)), flush=True)
     if not measured:
-        print('::warning::No new measurements were collected. The published report contains failure details and retained history.')
+        print('::warning::No new measurements were collected. The attempt is saved with failure details; publication is held.')
     elif state['status'] != 'Complete':
-        print('::warning::Some measurements are unavailable. Available values are published; unavailable values remain N/A.')
+        print('::warning::Some measurements are unavailable. Available values are saved; publication requires complete Lighthouse results.')
     if errors:
         print('Measurement errors:', json.dumps(errors[:3], ensure_ascii=True), flush=True)
     destination = os.getenv('GITHUB_STEP_SUMMARY')
@@ -56,8 +75,9 @@ def summarize_audit(state):
         lines = ['## PageSpeed measurement results',
                  '**Measurement status: ' + escape(state['status']) + '**',
                  str(measured) + '/' + str(len(rows)) + ' checks returned measurements.',
+                 '**Ready to publish new measurements: ' + ('Yes' if ready else 'No') + '**',
                  'Run: `' + escape(state['id']) + '`',
-                 'Deployment publishes available values and failure details; deployment success does not establish measurement success.']
+                 'New audit publication requires complete Lighthouse results. Failed attempts remain in history; a publish-only run can rebuild explicitly selected saved history.']
         if errors:
             lines.append('### Measurement errors')
             lines.extend('- ' + escape(error[:1500]).replace('\n', ' ') for error in errors[:3])
