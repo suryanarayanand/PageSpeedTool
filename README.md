@@ -133,3 +133,5 @@ For the optional Docker server, cloud mode binds to `0.0.0.0` on `PORT`, validat
 The progressive report starts with the latest complete measurements for each publication and device on the latest recorded day. Excel opens on **Latest Measurements**. These rows retain their real run times, article URLs and collection source; they never mix values from separate attempts or substitute an earlier day. The original publication sheets, all attempts, and error history remain available.
 
 For diagnostics, disable **Publish verified results to the team portal** when starting a manual audit. Its JSON and sanitized network evidence are saved as workflow artifacts, without adding diagnostic results to team history or deploying them.
+
+**Collect one publication** runs TH, BL, FL or SS independently through the configured PageSpeed API key, for one article on mobile and desktop. It saves the actual `run.json` as a seven-day workflow artifact and marks incomplete collection as failed. It performs no history writes or deployments, so separate publications can collect independently while history merging and team publication remain controlled operations.

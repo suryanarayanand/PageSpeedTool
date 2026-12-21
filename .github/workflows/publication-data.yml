@@ -1,0 +1,63 @@
+name: Collect one publication
+run-name: PageSpeed data — ${{ inputs.publication }} — mobile and desktop
+
+'on':
+  workflow_dispatch:
+    inputs:
+      publication:
+        description: Publication to measure independently
+        required: true
+        type: choice
+        options: [TH, BL, FL, SS]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pagespeed-collection-${{ inputs.publication }}
+  cancel-in-progress: false
+
+jobs:
+  collect:
+    name: Collect ${{ inputs.publication }}
+    runs-on: windows-latest
+    timeout-minutes: 45
+    defaults:
+      run:
+        shell: bash
+    env:
+      PAGESPEED_DATA_DIR: ${{ github.workspace }}/.pagespeed-data
+      PAGESPEED_CLOUD: '1'
+      PAGESPEED_HEADLESS: '1'
+      PAGESPEED_API_KEY: ${{ secrets.PAGESPEED_API_KEY }}
+      CRUX_API_KEY: ${{ secrets.CRUX_API_KEY }}
+      ARTICLE_COUNT: '1'
+      PUBLICATIONS: ${{ inputs.publication }}
+      DEVICES: both
+      COLLECTOR: api
+    steps:
+      - name: Check out the application
+        uses: actions/checkout@v7
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+      - name: Install application dependencies
+        run: python -m pip install -r requirements.txt
+      - name: Collect mobile and desktop measurements
+        id: audit
+        run: python cloud_audit.py
+      - name: Save measured data and error details
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: pagespeed-data-${{ inputs.publication }}-${{ github.run_id }}
+          path: .pagespeed-data/reports/*/run.json
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 7
+      - name: Verify collection completeness
+        if: steps.audit.outputs.measurements_ready != 'true'
+        run: |
+          echo '::error::This publication has incomplete measurements. The saved artifact contains the actual results and error details. The team portal was not changed by this collection job.'
+          exit 1
