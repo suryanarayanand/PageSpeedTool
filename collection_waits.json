@@ -7,5 +7,6 @@
   "poll_seconds": 5,
   "api_request_seconds": 900,
   "api_attempts": 3,
-  "api_retry_pause_seconds": 120
+  "api_retry_pause_mobile_seconds": 300,
+  "api_retry_pause_desktop_seconds": 480
 }
