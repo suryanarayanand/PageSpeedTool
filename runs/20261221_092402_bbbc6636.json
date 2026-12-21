@@ -1,0 +1,100 @@
+{
+  "config": {
+    "collector": "api",
+    "feeds": {
+      "BL": [
+        "https://www.thehindubusinessline.com/feeder/default.rss",
+        "https://www.thehindubusinessline.com/markets/feeder/default.rss"
+      ]
+    },
+    "sample_size": 1,
+    "seed": null,
+    "strategies": [
+      "mobile",
+      "desktop"
+    ]
+  },
+  "errors": [],
+  "finished": "2026-12-21T09:29:20+00:00",
+  "id": "20261221_092402_bbbc6636",
+  "message": "Partial report: 1/2 complete checks. Available measurements are saved; review the missing values.",
+  "results": [
+    {
+      "Accessibility": 76.0,
+      "Best Practices": 73.0,
+      "CLS": 0.01,
+      "CWV assessment": "Passed",
+      "Collection method": "PageSpeed API",
+      "Device": "mobile",
+      "Error": "",
+      "FCP (s)": 1.621,
+      "Field URL": "https://www.thehindubusinessline.com",
+      "Field period": "",
+      "Field source": "PSI / URL",
+      "Final URL": "https://www.thehindubusinessline.com/markets/invit-payouts-cross-1-lakh-crore-as-assets-reach-76-lakh-crore/article71831655.ece",
+      "INP (ms)": 121.0,
+      "LCP (s)": 1.994,
+      "Lab CLS": 0.023710602720982694,
+      "Lab FCP (s)": 1.0710034351551,
+      "Lab LCP (s)": 3.67701545819795,
+      "Lab Speed Index (s)": 5.914932692320327,
+      "Lab TBT (ms)": 406.64468903964917,
+      "Lighthouse version": "13.8.0",
+      "Measured UTC": "2026-12-21T09:25:05.735Z",
+      "PageSpeed link": "https://pagespeed.web.dev/analysis?url=https%3A%2F%2Fwww.thehindubusinessline.com%2Fmarkets%2Finvit-payouts-cross-1-lakh-crore-as-assets-reach-76-lakh-crore%2Farticle71831655.ece&form_factor=mobile",
+      "Performance": 75.0,
+      "Publication": "BL",
+      "RSS feed": "https://www.thehindubusinessline.com/markets/feeder/default.rss",
+      "SEO": 77.0,
+      "Status": "OK",
+      "TTFB (s)": 0.512,
+      "Title": "InvIT payouts cross ₹1 lakh crore as assets reach ₹7.6 lakh crore",
+      "URL": "https://www.thehindubusinessline.com/markets/invit-payouts-cross-1-lakh-crore-as-assets-reach-76-lakh-crore/article71831655.ece",
+      "Warnings": ""
+    },
+    {
+      "Accessibility": 37.0,
+      "Best Practices": null,
+      "CLS": null,
+      "CWV assessment": "Unavailable",
+      "Collection method": "PageSpeed API",
+      "Device": "desktop",
+      "Error": "Lighthouse returned no performance score",
+      "FCP (s)": null,
+      "Field URL": "",
+      "Field period": "",
+      "Field source": "Unavailable",
+      "Final URL": "chrome-error://chromewebdata/",
+      "INP (ms)": null,
+      "LCP (s)": null,
+      "Lab CLS": 0.014414618217187872,
+      "Lab FCP (s)": null,
+      "Lab LCP (s)": null,
+      "Lab Speed Index (s)": null,
+      "Lab TBT (ms)": null,
+      "Lighthouse version": "13.8.0",
+      "Measured UTC": "2026-12-21T09:28:34.177Z",
+      "PageSpeed link": "https://pagespeed.web.dev/analysis?url=https%3A%2F%2Fwww.thehindubusinessline.com%2Fmarkets%2Finvit-payouts-cross-1-lakh-crore-as-assets-reach-76-lakh-crore%2Farticle71831655.ece&form_factor=desktop",
+      "Performance": null,
+      "Publication": "BL",
+      "RSS feed": "https://www.thehindubusinessline.com/markets/feeder/default.rss",
+      "SEO": null,
+      "Status": "Error",
+      "TTFB (s)": null,
+      "Title": "InvIT payouts cross ₹1 lakh crore as assets reach ₹7.6 lakh crore",
+      "URL": "https://www.thehindubusinessline.com/markets/invit-payouts-cross-1-lakh-crore-as-assets-reach-76-lakh-crore/article71831655.ece",
+      "Warnings": "The page may not be loading as expected because your test URL (https://www.thehindubusinessline.com/markets/invit-payouts-cross-1-lakh-crore-as-assets-reach-76-lakh-crore/article71831655.ece) was redirected to chrome-error://chromewebdata/. Try testing the second URL directly.; Real-user data unavailable. Configure CRUX_API_KEY to query CrUX directly."
+    }
+  ],
+  "samples": [
+    {
+      "Publication": "BL",
+      "RSS feed": "https://www.thehindubusinessline.com/markets/feeder/default.rss",
+      "Title": "InvIT payouts cross ₹1 lakh crore as assets reach ₹7.6 lakh crore",
+      "URL": "https://www.thehindubusinessline.com/markets/invit-payouts-cross-1-lakh-crore-as-assets-reach-76-lakh-crore/article71831655.ece"
+    }
+  ],
+  "seed": 107701844,
+  "started": "2026-12-21T09:24:02+00:00",
+  "status": "Partial"
+}
