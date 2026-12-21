@@ -21,7 +21,7 @@ jobs:
   collect:
     name: Collect ${{ inputs.publication }}
     runs-on: windows-latest
-    timeout-minutes: 45
+    timeout-minutes: 100
     defaults:
       run:
         shell: bash
