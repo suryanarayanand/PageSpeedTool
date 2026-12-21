@@ -376,18 +376,18 @@ Emulated Moto G Power with Lighthouse 13.4.1
             self.assertNotIn('assessment', content)
 
     def test_psi_timeout_is_retried_after_pause_and_first_complete_result_kept(self):
-        settings = {'api_request_seconds': 900, 'api_attempts': 3, 'api_retry_pause_seconds': 120}
+        settings = {'api_request_seconds': 900, 'api_attempts': 3, 'api_retry_pause_mobile_seconds': 300, 'api_retry_pause_desktop_seconds': 480}
         pauses = []
         outcomes = [engine.FetchError('Network request exceeded its total time limit (900s).'), response()]
         with patch('engine.fetch_json', side_effect=outcomes) as psi:
             data, row = engine.collect_psi({'url': 'https://example.com/a', 'strategy': 'mobile'}, '', settings, sleep=pauses.append)
         self.assertEqual(row['Status'], 'OK')
         self.assertEqual(psi.call_count, 2)
-        self.assertEqual(pauses, [120])
+        self.assertEqual(pauses, [300])
         self.assertTrue(all(call.kwargs['attempts'] == 1 for call in psi.call_args_list))
 
     def test_psi_quota_and_access_errors_are_not_resubmitted(self):
-        settings = {'api_request_seconds': 900, 'api_attempts': 3, 'api_retry_pause_seconds': 120}
+        settings = {'api_request_seconds': 900, 'api_attempts': 3, 'api_retry_pause_mobile_seconds': 300, 'api_retry_pause_desktop_seconds': 480}
         for status in (400, 403, 429):
             pauses = []
             with patch('engine.fetch_json', side_effect=engine.FetchError('Denied', status)) as psi:
@@ -397,14 +397,23 @@ Emulated Moto G Power with Lighthouse 13.4.1
             self.assertEqual(pauses, [])
 
     def test_psi_retries_are_bounded_and_keep_the_real_error(self):
-        settings = {'api_request_seconds': 900, 'api_attempts': 3, 'api_retry_pause_seconds': 120}
+        settings = {'api_request_seconds': 900, 'api_attempts': 3, 'api_retry_pause_mobile_seconds': 300, 'api_retry_pause_desktop_seconds': 480}
         pauses = []
         with patch('engine.fetch_json', side_effect=engine.FetchError('Network request exceeded its total time limit (900s).')) as psi:
             with self.assertRaises(engine.FetchError) as caught:
                 engine.collect_psi({'url': 'https://example.com/a', 'strategy': 'mobile'}, '', settings, sleep=pauses.append)
         self.assertEqual(psi.call_count, 3)
-        self.assertEqual(pauses, [120, 120])
+        self.assertEqual(pauses, [300, 300])
         self.assertIn('900s', str(caught.exception))
+
+    def test_psi_retry_pause_is_five_minutes_mobile_and_eight_minutes_desktop(self):
+        settings = engine.load_wait_settings()
+        self.assertEqual((settings['api_retry_pause_mobile_seconds'], settings['api_retry_pause_desktop_seconds']), (300, 480))
+        for device, expected in (('mobile', 300), ('desktop', 480)):
+            pauses = []
+            with patch('engine.fetch_json', side_effect=[engine.FetchError('Network request exceeded its total time limit (900s).'), response()]):
+                engine.collect_psi({'url': 'https://example.com/a', 'strategy': device}, '', settings, sleep=pauses.append)
+            self.assertEqual(pauses, [expected])
 
     def test_failures_still_export(self):
         config = {'feeds': {'TH': 'https://example.com/feed'}, 'strategies': ['mobile']}
