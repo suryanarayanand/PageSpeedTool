@@ -1,0 +1,100 @@
+{
+  "config": {
+    "collector": "api",
+    "feeds": {
+      "TH": [
+        "https://www.thehindu.com/feeder/default.rss",
+        "https://www.thehindu.com/news/national/feeder/default.rss"
+      ]
+    },
+    "sample_size": 1,
+    "seed": null,
+    "strategies": [
+      "mobile",
+      "desktop"
+    ]
+  },
+  "errors": [],
+  "finished": "2026-12-21T09:55:18+00:00",
+  "id": "20261221_094217_c5505a15",
+  "message": "No measurements collected. See failure details and retry.",
+  "results": [
+    {
+      "Accessibility": null,
+      "Best Practices": null,
+      "CLS": null,
+      "CWV assessment": "Unavailable",
+      "Collection method": "PageSpeed API",
+      "Device": "mobile",
+      "Error": "Network request exceeded its total time limit (300s).",
+      "FCP (s)": null,
+      "Field URL": "",
+      "Field period": "",
+      "Field source": "Unavailable",
+      "Final URL": "",
+      "INP (ms)": null,
+      "LCP (s)": null,
+      "Lab CLS": null,
+      "Lab FCP (s)": null,
+      "Lab LCP (s)": null,
+      "Lab Speed Index (s)": null,
+      "Lab TBT (ms)": null,
+      "Lighthouse version": "",
+      "Measured UTC": "2026-12-21T09:47:18+00:00",
+      "PageSpeed link": "https://pagespeed.web.dev/analysis?url=https%3A%2F%2Fwww.thehindu.com%2Fnews%2Fnational%2Firctc-hotels-case-delhi-court-frames-charges-against-rabri-devi-tejashwi-yadav%2Farticle71840446.ece&form_factor=mobile",
+      "Performance": null,
+      "Publication": "TH",
+      "RSS feed": "https://www.thehindu.com/feeder/default.rss",
+      "SEO": null,
+      "Status": "Error",
+      "TTFB (s)": null,
+      "Title": "IRCTC hotels case: Delhi Court frames charges against Rabri Devi, Tejashwi Yadav",
+      "URL": "https://www.thehindu.com/news/national/irctc-hotels-case-delhi-court-frames-charges-against-rabri-devi-tejashwi-yadav/article71840446.ece",
+      "Warnings": "; Real-user data unavailable. Configure CRUX_API_KEY to query CrUX directly."
+    },
+    {
+      "Accessibility": null,
+      "Best Practices": null,
+      "CLS": null,
+      "CWV assessment": "Unavailable",
+      "Collection method": "PageSpeed API",
+      "Device": "desktop",
+      "Error": "Network request exceeded its total time limit (480s).",
+      "FCP (s)": null,
+      "Field URL": "",
+      "Field period": "",
+      "Field source": "Unavailable",
+      "Final URL": "",
+      "INP (ms)": null,
+      "LCP (s)": null,
+      "Lab CLS": null,
+      "Lab FCP (s)": null,
+      "Lab LCP (s)": null,
+      "Lab Speed Index (s)": null,
+      "Lab TBT (ms)": null,
+      "Lighthouse version": "",
+      "Measured UTC": "2026-12-21T09:55:18+00:00",
+      "PageSpeed link": "https://pagespeed.web.dev/analysis?url=https%3A%2F%2Fwww.thehindu.com%2Fnews%2Fnational%2Firctc-hotels-case-delhi-court-frames-charges-against-rabri-devi-tejashwi-yadav%2Farticle71840446.ece&form_factor=desktop",
+      "Performance": null,
+      "Publication": "TH",
+      "RSS feed": "https://www.thehindu.com/feeder/default.rss",
+      "SEO": null,
+      "Status": "Error",
+      "TTFB (s)": null,
+      "Title": "IRCTC hotels case: Delhi Court frames charges against Rabri Devi, Tejashwi Yadav",
+      "URL": "https://www.thehindu.com/news/national/irctc-hotels-case-delhi-court-frames-charges-against-rabri-devi-tejashwi-yadav/article71840446.ece",
+      "Warnings": "; Real-user data unavailable. Configure CRUX_API_KEY to query CrUX directly."
+    }
+  ],
+  "samples": [
+    {
+      "Publication": "TH",
+      "RSS feed": "https://www.thehindu.com/feeder/default.rss",
+      "Title": "IRCTC hotels case: Delhi Court frames charges against Rabri Devi, Tejashwi Yadav",
+      "URL": "https://www.thehindu.com/news/national/irctc-hotels-case-delhi-court-frames-charges-against-rabri-devi-tejashwi-yadav/article71840446.ece"
+    }
+  ],
+  "seed": 1863735636,
+  "started": "2026-12-21T09:42:17+00:00",
+  "status": "Failed"
+}
