@@ -12,7 +12,7 @@ class NetworkDeadlineTests(unittest.TestCase):
     def test_json_fetch_forwards_the_longer_analysis_deadline(self):
         with patch('engine.fetch', return_value=b'{"lighthouseResult": {}}') as request:
             self.assertEqual(engine.fetch_json('https://example.com/psi', timeout=480), {'lighthouseResult': {}})
-        request.assert_called_once_with('https://example.com/psi', None, timeout=480)
+        request.assert_called_once_with('https://example.com/psi', None, timeout=480, attempts=3)
 
     def test_real_worker_returns_response_bytes_without_network_access(self):
         raw = engine.fetch('data:application/json,%7B%22ok%22%3Atrue%7D', timeout=10, attempts=1)
