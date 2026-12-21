@@ -35,7 +35,7 @@ class LatestMeasurementTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             update_progressive(good, tmp)
             update_progressive(failed, tmp)
-            html = (history_root(tmp) / 'report.html').read_text()
+            html = (history_root(tmp) / 'report.html').read_text(encoding='utf-8')
             self.assertIn('Latest complete measurements', html)
             self.assertIn('Most recent attempt: Failed', html)
 
