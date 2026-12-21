@@ -1,0 +1,8 @@
+{
+  "navigation_seconds": 120,
+  "results_screen_seconds": 120,
+  "minimum_loading_seconds": 120,
+  "mobile_results_seconds": 300,
+  "desktop_results_seconds": 480,
+  "poll_seconds": 5
+}

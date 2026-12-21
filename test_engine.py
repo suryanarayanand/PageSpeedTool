@@ -337,12 +337,13 @@ Emulated Moto G Power with Lighthouse 13.4.1
 
     def test_complete_pipeline_exports_and_cross_feed_dedup(self):
         config = {'feeds': {'TH': ['https://example.com/feed1', 'https://example.com/feed2']}, 'sample_size': 2, 'strategies': ['mobile', 'desktop'], 'seed': 42}
-        with tempfile.TemporaryDirectory() as tmp, patch('engine.fetch', return_value=RSS), patch('engine.fetch_json', return_value=response()):
+        with tempfile.TemporaryDirectory() as tmp, patch('engine.fetch', return_value=RSS), patch('engine.fetch_json', return_value=response()) as psi:
             folder = engine.run(config, tmp, psi_key='', crux_key='')
             state = json.loads((folder / 'run.json').read_text(encoding='utf-8'))
             self.assertEqual(state['status'], 'Complete')
             self.assertEqual(len(state['samples']), 2)
             self.assertEqual(len(state['results']), 4)
+            self.assertEqual([call.kwargs['timeout'] for call in psi.call_args_list], [300, 480, 300, 480])
             wb = load_workbook(folder / 'report.xlsx')
             self.assertEqual(wb['Results'].max_row, 5)
             self.assertEqual(wb['TH'].max_row, 5)

@@ -27,6 +27,7 @@ from openpyxl.utils import get_column_letter
 from report_preview import WORKBOOK_STYLE, workbook_preview_html
 from storage import ROOT, OUTPUT
 from report_time import EXCEL_TIME_FORMAT, TIME_HEADER, excel_time, format_ist
+from collection_waits import load_wait_settings
 
 REPORT_LAYOUT_VERSION = 8
 
@@ -172,9 +173,9 @@ def fetch(url, payload=None, timeout=120, attempts=3):
     return result.stdout
 
 
-def fetch_json(url, payload=None):
+def fetch_json(url, payload=None, *, timeout=120):
     try:
-        result = json.loads(fetch(url, payload))
+        result = json.loads(fetch(url, payload, timeout=timeout))
     except (ValueError, UnicodeError):
         raise FetchError("Service returned invalid JSON") from None
     if not isinstance(result, dict):
@@ -385,7 +386,11 @@ def run(config, output=OUTPUT, psi_key=None, crux_key=None, progress=None, run_i
                     prior = next((r.get('PageSpeed link') for r in state['results'] if r['URL'] == sample['URL'] and r['Status'] == 'OK'), None)
                     row = collect(sample["URL"], strategy, raw_dir, stem, analysis_url=prior)
                 else:
-                    data = fetch_json("https://www.googleapis.com/pagespeedonline/v5/runPagespeed?" + urllib.parse.urlencode(params, doseq=True))
+                    # PSI can take longer than the generic network deadline.
+                    # Apply the selected device's bounded analysis allowance.
+                    timeout = load_wait_settings()[strategy + '_results_seconds']
+                    data = fetch_json("https://www.googleapis.com/pagespeedonline/v5/runPagespeed?" + urllib.parse.urlencode(params, doseq=True),
+                                      timeout=timeout)
                     # Do not persist API keys even if echoed by a service.
                     if psi_key:
                         data = json.loads(json.dumps(data).replace(psi_key, "[REDACTED]"))

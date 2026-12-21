@@ -9,6 +9,7 @@ import urllib.parse
 
 from engine import FetchError, METRICS, extract_psi, now, save_json
 from runtime_config import boolean_setting
+from collection_waits import load_wait_settings, wait_for_measurements
 
 ROOT = Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT / "vendor"))
@@ -183,7 +184,10 @@ def collect(url, device, raw_dir, stem, analysis_url=None):
 
 
 def collect_once(url, device, raw_dir, stem, analysis_url=None):
-    from playwright.sync_api import sync_playwright, Error as BrowserError, TimeoutError as BrowserTimeout
+    from playwright.sync_api import sync_playwright, Error as BrowserError
+    waits = load_wait_settings()
+    navigation_timeout = waits['navigation_seconds'] * 1000
+    results_screen_timeout = waits['results_screen_seconds'] * 1000
     with sync_playwright() as p, chrome_profile() as profile:
         context = None
         network = []
@@ -216,9 +220,9 @@ def collect_once(url, device, raw_dir, stem, analysis_url=None):
             if analysis_url:
                 parsed = urllib.parse.urlsplit(analysis_url)
                 target = urllib.parse.urlunsplit(parsed._replace(query=urllib.parse.urlencode({'form_factor': device})))
-                page.goto(target, wait_until='domcontentloaded', timeout=60000)
+                page.goto(target, wait_until='domcontentloaded', timeout=navigation_timeout)
             else:
-                page.goto('https://pagespeed.web.dev/', wait_until='domcontentloaded', timeout=60000)
+                page.goto('https://pagespeed.web.dev/', wait_until='domcontentloaded', timeout=navigation_timeout)
                 page.get_by_role('textbox').fill(url)
                 page.get_by_role('button', name='Analyze', exact=True).click()
             tab = page.locator(f'#{device}_tab')
@@ -228,7 +232,7 @@ def collect_once(url, device, raw_dir, stem, analysis_url=None):
                 const tab = document.getElementById(device + '_tab');
                 return (tab && tab.getClientRects().length > 0) ||
                     /Unable to resolve\s+https?:\/\//i.test(document.body?.innerText || '');
-            }""", arg=device, timeout=60000)
+            }""", arg=device, timeout=results_screen_timeout)
             if not tab.is_visible():
                 text = page.locator('body').inner_text()
                 if re.search(r'Unable to resolve\s+https?://', text, re.I):
@@ -241,21 +245,15 @@ def collect_once(url, device, raw_dir, stem, analysis_url=None):
                         'link to verify the address and website availability. '
                         'Google returned no performance measurements.', status=400,
                     )
-            tab.wait_for(state='visible', timeout=60000)
+            tab.wait_for(state='visible', timeout=results_screen_timeout)
             tab.click()
             panel = page.locator(f'[role="tabpanel"][aria-labelledby="{device}_tab"]')
-            panel.wait_for(state='visible', timeout=60000)
+            panel.wait_for(state='visible', timeout=results_screen_timeout)
             page.wait_for_function("device => document.getElementById(device + '_tab')?.getAttribute('aria-selected') === 'true'",
-                                   arg=device, timeout=60000)
+                                   arg=device, timeout=results_screen_timeout)
             # Wait for the server-side Lighthouse job, not merely the first field metrics.
-            readiness = None
-            try:
-                readiness = page.wait_for_function(LIGHTHOUSE_READY, arg=device,
-                                                   timeout=300000 if device == 'desktop' else 180000).json_value()
-            except BrowserTimeout:
-                # The field section can be valid even when Lighthouse times out.
-                # Parse what is visible, and never promote an incomplete result to OK.
-                pass
+            readiness = wait_for_measurements(page, device, LIGHTHOUSE_READY, waits,
+                                              lambda message: print(message, flush=True))
             if tab.get_attribute('aria-selected') != 'true' or not panel.is_visible():
                 raise FetchError(f'The {device} results panel is not selected; no readings were copied.')
             scope = None

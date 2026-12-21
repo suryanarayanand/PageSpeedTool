@@ -19,8 +19,8 @@ name: Daily PageSpeed reports
         type: choice
         options: [both, mobile, desktop]
       collector:
-        description: Auto uses the API when a key exists, otherwise a headless cloud browser
-        default: auto
+        description: Browser waits 2 minutes on each device tab; auto selects API when a key exists
+        default: browser
         type: choice
         options: [auto, api, browser]
       rss_feeds:
@@ -65,7 +65,7 @@ jobs:
       ARTICLE_COUNT: ${{ (github.event_name == 'workflow_dispatch' && format('{0}', inputs.article_count)) || vars.PAGESPEED_ARTICLES_PER_PUBLICATION || '1' }}
       PUBLICATIONS: ${{ inputs.publications || vars.PAGESPEED_PUBLICATIONS || 'TH,BL,FL,SS' }}
       DEVICES: ${{ inputs.devices || vars.PAGESPEED_DEVICES || 'both' }}
-      COLLECTOR: ${{ inputs.collector || vars.PAGESPEED_COLLECTOR || 'auto' }}
+      COLLECTOR: ${{ inputs.collector || vars.PAGESPEED_COLLECTOR || 'browser' }}
       RSS_FEEDS: ${{ inputs.rss_feeds || vars.PAGESPEED_RSS_FEEDS || '' }}
     steps:
       - name: Check out the application
