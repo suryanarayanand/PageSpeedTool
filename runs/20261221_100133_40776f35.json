@@ -1,0 +1,100 @@
+{
+  "config": {
+    "collector": "api",
+    "feeds": {
+      "SS": [
+        "https://sportstar.thehindu.com/feeder/default.rss",
+        "https://sportstar.thehindu.com/cricket/feeder/default.rss"
+      ]
+    },
+    "sample_size": 1,
+    "seed": null,
+    "strategies": [
+      "mobile",
+      "desktop"
+    ]
+  },
+  "errors": [],
+  "finished": "2026-12-21T10:14:34+00:00",
+  "id": "20261221_100133_40776f35",
+  "message": "No measurements collected. See failure details and retry.",
+  "results": [
+    {
+      "Accessibility": null,
+      "Best Practices": null,
+      "CLS": null,
+      "CWV assessment": "Unavailable",
+      "Collection method": "PageSpeed API",
+      "Device": "mobile",
+      "Error": "Network request exceeded its total time limit (300s).",
+      "FCP (s)": null,
+      "Field URL": "",
+      "Field period": "",
+      "Field source": "Unavailable",
+      "Final URL": "",
+      "INP (ms)": null,
+      "LCP (s)": null,
+      "Lab CLS": null,
+      "Lab FCP (s)": null,
+      "Lab LCP (s)": null,
+      "Lab Speed Index (s)": null,
+      "Lab TBT (ms)": null,
+      "Lighthouse version": "",
+      "Measured UTC": "2026-12-21T10:06:34+00:00",
+      "PageSpeed link": "https://pagespeed.web.dev/analysis?url=https%3A%2F%2Fsportstar.thehindu.com%2Ffootball%2Fla-liga%2Fdeportivo-a-coruna-vs-real-madrid-player-ratings-la-liga-kylian-mbappe-thibaut-courtois%2Farticle71840205.ece&form_factor=mobile",
+      "Performance": null,
+      "Publication": "SS",
+      "RSS feed": "https://sportstar.thehindu.com/feeder/default.rss",
+      "SEO": null,
+      "Status": "Error",
+      "TTFB (s)": null,
+      "Title": "Deportivo vs Real Madrid player ratings: Mbappe scores brace on birthday in 3-0 win in La Liga",
+      "URL": "https://sportstar.thehindu.com/football/la-liga/deportivo-a-coruna-vs-real-madrid-player-ratings-la-liga-kylian-mbappe-thibaut-courtois/article71840205.ece",
+      "Warnings": "; Real-user data unavailable. Configure CRUX_API_KEY to query CrUX directly."
+    },
+    {
+      "Accessibility": null,
+      "Best Practices": null,
+      "CLS": null,
+      "CWV assessment": "Unavailable",
+      "Collection method": "PageSpeed API",
+      "Device": "desktop",
+      "Error": "Network request exceeded its total time limit (480s).",
+      "FCP (s)": null,
+      "Field URL": "",
+      "Field period": "",
+      "Field source": "Unavailable",
+      "Final URL": "",
+      "INP (ms)": null,
+      "LCP (s)": null,
+      "Lab CLS": null,
+      "Lab FCP (s)": null,
+      "Lab LCP (s)": null,
+      "Lab Speed Index (s)": null,
+      "Lab TBT (ms)": null,
+      "Lighthouse version": "",
+      "Measured UTC": "2026-12-21T10:14:34+00:00",
+      "PageSpeed link": "https://pagespeed.web.dev/analysis?url=https%3A%2F%2Fsportstar.thehindu.com%2Ffootball%2Fla-liga%2Fdeportivo-a-coruna-vs-real-madrid-player-ratings-la-liga-kylian-mbappe-thibaut-courtois%2Farticle71840205.ece&form_factor=desktop",
+      "Performance": null,
+      "Publication": "SS",
+      "RSS feed": "https://sportstar.thehindu.com/feeder/default.rss",
+      "SEO": null,
+      "Status": "Error",
+      "TTFB (s)": null,
+      "Title": "Deportivo vs Real Madrid player ratings: Mbappe scores brace on birthday in 3-0 win in La Liga",
+      "URL": "https://sportstar.thehindu.com/football/la-liga/deportivo-a-coruna-vs-real-madrid-player-ratings-la-liga-kylian-mbappe-thibaut-courtois/article71840205.ece",
+      "Warnings": "; Real-user data unavailable. Configure CRUX_API_KEY to query CrUX directly."
+    }
+  ],
+  "samples": [
+    {
+      "Publication": "SS",
+      "RSS feed": "https://sportstar.thehindu.com/feeder/default.rss",
+      "Title": "Deportivo vs Real Madrid player ratings: Mbappe scores brace on birthday in 3-0 win in La Liga",
+      "URL": "https://sportstar.thehindu.com/football/la-liga/deportivo-a-coruna-vs-real-madrid-player-ratings-la-liga-kylian-mbappe-thibaut-courtois/article71840205.ece"
+    }
+  ],
+  "seed": 2856881617,
+  "started": "2026-12-21T10:01:33+00:00",
+  "status": "Failed"
+}

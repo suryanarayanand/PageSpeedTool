@@ -1,0 +1,100 @@
+{
+  "config": {
+    "collector": "api",
+    "feeds": {
+      "SS": [
+        "https://sportstar.thehindu.com/feeder/default.rss",
+        "https://sportstar.thehindu.com/cricket/feeder/default.rss"
+      ]
+    },
+    "sample_size": 1,
+    "seed": null,
+    "strategies": [
+      "mobile",
+      "desktop"
+    ]
+  },
+  "errors": [],
+  "finished": "2026-12-21T10:26:15+00:00",
+  "id": "20261221_101717_b02b2fdf",
+  "message": "Partial report: 1/2 complete checks. Available measurements are saved; review the missing values.",
+  "results": [
+    {
+      "Accessibility": 83.0,
+      "Best Practices": 54.0,
+      "CLS": 0.01,
+      "CWV assessment": "Passed",
+      "Collection method": "PageSpeed API",
+      "Device": "mobile",
+      "Error": "",
+      "FCP (s)": 1.634,
+      "Field URL": "https://sportstar.thehindu.com",
+      "Field period": "",
+      "Field source": "PSI / URL",
+      "Final URL": "https://sportstar.thehindu.com/cricket/ipl/ipl-news/samant-jakhar-profile-csk-ipl-2027-auction-ms-dhoni-zaheer-khan-coaches/article71838459.ece",
+      "INP (ms)": 165.0,
+      "LCP (s)": 2.075,
+      "Lab CLS": 0.007048759278163096,
+      "Lab FCP (s)": 0.9090035610062841,
+      "Lab LCP (s)": 3.7640120791525713,
+      "Lab Speed Index (s)": 12.058258803363985,
+      "Lab TBT (ms)": 1767.5000000000073,
+      "Lighthouse version": "13.8.0",
+      "Measured UTC": "2026-12-21T10:17:20.433Z",
+      "PageSpeed link": "https://pagespeed.web.dev/analysis?url=https%3A%2F%2Fsportstar.thehindu.com%2Fcricket%2Fipl%2Fipl-news%2Fsamant-jakhar-profile-csk-ipl-2027-auction-ms-dhoni-zaheer-khan-coaches%2Farticle71838459.ece&form_factor=mobile",
+      "Performance": 52.0,
+      "Publication": "SS",
+      "RSS feed": "https://sportstar.thehindu.com/feeder/default.rss",
+      "SEO": 85.0,
+      "Status": "OK",
+      "TTFB (s)": 0.524,
+      "Title": "I was confident of being picked, but not for Rs. 5.2 crore: Samant Jakhar",
+      "URL": "https://sportstar.thehindu.com/cricket/ipl/ipl-news/samant-jakhar-profile-csk-ipl-2027-auction-ms-dhoni-zaheer-khan-coaches/article71838459.ece",
+      "Warnings": ""
+    },
+    {
+      "Accessibility": null,
+      "Best Practices": null,
+      "CLS": null,
+      "CWV assessment": "Unavailable",
+      "Collection method": "PageSpeed API",
+      "Device": "desktop",
+      "Error": "Network request exceeded its total time limit (480s).",
+      "FCP (s)": null,
+      "Field URL": "",
+      "Field period": "",
+      "Field source": "Unavailable",
+      "Final URL": "",
+      "INP (ms)": null,
+      "LCP (s)": null,
+      "Lab CLS": null,
+      "Lab FCP (s)": null,
+      "Lab LCP (s)": null,
+      "Lab Speed Index (s)": null,
+      "Lab TBT (ms)": null,
+      "Lighthouse version": "",
+      "Measured UTC": "2026-12-21T10:26:15+00:00",
+      "PageSpeed link": "https://pagespeed.web.dev/analysis?url=https%3A%2F%2Fsportstar.thehindu.com%2Fcricket%2Fipl%2Fipl-news%2Fsamant-jakhar-profile-csk-ipl-2027-auction-ms-dhoni-zaheer-khan-coaches%2Farticle71838459.ece&form_factor=desktop",
+      "Performance": null,
+      "Publication": "SS",
+      "RSS feed": "https://sportstar.thehindu.com/feeder/default.rss",
+      "SEO": null,
+      "Status": "Error",
+      "TTFB (s)": null,
+      "Title": "I was confident of being picked, but not for Rs. 5.2 crore: Samant Jakhar",
+      "URL": "https://sportstar.thehindu.com/cricket/ipl/ipl-news/samant-jakhar-profile-csk-ipl-2027-auction-ms-dhoni-zaheer-khan-coaches/article71838459.ece",
+      "Warnings": "; Real-user data unavailable. Configure CRUX_API_KEY to query CrUX directly."
+    }
+  ],
+  "samples": [
+    {
+      "Publication": "SS",
+      "RSS feed": "https://sportstar.thehindu.com/feeder/default.rss",
+      "Title": "I was confident of being picked, but not for Rs. 5.2 crore: Samant Jakhar",
+      "URL": "https://sportstar.thehindu.com/cricket/ipl/ipl-news/samant-jakhar-profile-csk-ipl-2027-auction-ms-dhoni-zaheer-khan-coaches/article71838459.ece"
+    }
+  ],
+  "seed": 169614648,
+  "started": "2026-12-21T10:17:17+00:00",
+  "status": "Partial"
+}

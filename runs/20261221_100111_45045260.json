@@ -1,0 +1,100 @@
+{
+  "config": {
+    "collector": "api",
+    "feeds": {
+      "TH": [
+        "https://www.thehindu.com/feeder/default.rss",
+        "https://www.thehindu.com/news/national/feeder/default.rss"
+      ]
+    },
+    "sample_size": 1,
+    "seed": null,
+    "strategies": [
+      "mobile",
+      "desktop"
+    ]
+  },
+  "errors": [],
+  "finished": "2026-12-21T10:08:42+00:00",
+  "id": "20261221_100111_45045260",
+  "message": "Partial report: 1/2 complete checks. Available measurements are saved; review the missing values.",
+  "results": [
+    {
+      "Accessibility": null,
+      "Best Practices": null,
+      "CLS": null,
+      "CWV assessment": "Unavailable",
+      "Collection method": "PageSpeed API",
+      "Device": "mobile",
+      "Error": "Network request exceeded its total time limit (300s).",
+      "FCP (s)": null,
+      "Field URL": "",
+      "Field period": "",
+      "Field source": "Unavailable",
+      "Final URL": "",
+      "INP (ms)": null,
+      "LCP (s)": null,
+      "Lab CLS": null,
+      "Lab FCP (s)": null,
+      "Lab LCP (s)": null,
+      "Lab Speed Index (s)": null,
+      "Lab TBT (ms)": null,
+      "Lighthouse version": "",
+      "Measured UTC": "2026-12-21T10:06:12+00:00",
+      "PageSpeed link": "https://pagespeed.web.dev/analysis?url=https%3A%2F%2Fwww.thehindu.com%2Fnews%2Fnational%2Fchhattisgarh%2Fprotest-a-democratic-right-but-assembly-vandalism-unacceptable-chhattisgarh-cm-sai%2Farticle71840269.ece&form_factor=mobile",
+      "Performance": null,
+      "Publication": "TH",
+      "RSS feed": "https://www.thehindu.com/feeder/default.rss",
+      "SEO": null,
+      "Status": "Error",
+      "TTFB (s)": null,
+      "Title": "Protest a democratic right, but Assembly vandalism unacceptable: Chhattisgarh CM Sai",
+      "URL": "https://www.thehindu.com/news/national/chhattisgarh/protest-a-democratic-right-but-assembly-vandalism-unacceptable-chhattisgarh-cm-sai/article71840269.ece",
+      "Warnings": "; Real-user data unavailable. Configure CRUX_API_KEY to query CrUX directly."
+    },
+    {
+      "Accessibility": 75.0,
+      "Best Practices": 54.0,
+      "CLS": 0.04,
+      "CWV assessment": "Passed",
+      "Collection method": "PageSpeed API",
+      "Device": "desktop",
+      "Error": "",
+      "FCP (s)": 1.014,
+      "Field URL": "https://www.thehindu.com",
+      "Field period": "",
+      "Field source": "PSI / URL",
+      "Final URL": "https://www.thehindu.com/news/national/chhattisgarh/protest-a-democratic-right-but-assembly-vandalism-unacceptable-chhattisgarh-cm-sai/article71840269.ece",
+      "INP (ms)": 96.0,
+      "LCP (s)": 1.423,
+      "Lab CLS": 0.03064606424299095,
+      "Lab FCP (s)": 0.32100575637364287,
+      "Lab LCP (s)": 0.8410182285165361,
+      "Lab Speed Index (s)": 2.781210996527534,
+      "Lab TBT (ms)": 792.4223092383102,
+      "Lighthouse version": "13.8.0",
+      "Measured UTC": "2026-12-21T10:08:14.820Z",
+      "PageSpeed link": "https://pagespeed.web.dev/analysis?url=https%3A%2F%2Fwww.thehindu.com%2Fnews%2Fnational%2Fchhattisgarh%2Fprotest-a-democratic-right-but-assembly-vandalism-unacceptable-chhattisgarh-cm-sai%2Farticle71840269.ece&form_factor=desktop",
+      "Performance": 66.0,
+      "Publication": "TH",
+      "RSS feed": "https://www.thehindu.com/feeder/default.rss",
+      "SEO": 100.0,
+      "Status": "OK",
+      "TTFB (s)": 0.632,
+      "Title": "Protest a democratic right, but Assembly vandalism unacceptable: Chhattisgarh CM Sai",
+      "URL": "https://www.thehindu.com/news/national/chhattisgarh/protest-a-democratic-right-but-assembly-vandalism-unacceptable-chhattisgarh-cm-sai/article71840269.ece",
+      "Warnings": ""
+    }
+  ],
+  "samples": [
+    {
+      "Publication": "TH",
+      "RSS feed": "https://www.thehindu.com/feeder/default.rss",
+      "Title": "Protest a democratic right, but Assembly vandalism unacceptable: Chhattisgarh CM Sai",
+      "URL": "https://www.thehindu.com/news/national/chhattisgarh/protest-a-democratic-right-but-assembly-vandalism-unacceptable-chhattisgarh-cm-sai/article71840269.ece"
+    }
+  ],
+  "seed": 286399355,
+  "started": "2026-12-21T10:01:11+00:00",
+  "status": "Partial"
+}
