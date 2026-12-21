@@ -1,0 +1,100 @@
+{
+  "config": {
+    "collector": "api",
+    "feeds": {
+      "FL": [
+        "https://frontline.thehindu.com/feeder/default.rss",
+        "https://frontline.thehindu.com/politics/feeder/default.rss"
+      ]
+    },
+    "sample_size": 1,
+    "seed": null,
+    "strategies": [
+      "mobile",
+      "desktop"
+    ]
+  },
+  "errors": [],
+  "finished": "2026-12-21T10:02:06+00:00",
+  "id": "20261221_100124_d1e0515e",
+  "message": "Report ready: 2/2 successful checks.",
+  "results": [
+    {
+      "Accessibility": 78.0,
+      "Best Practices": 73.0,
+      "CLS": 0.0,
+      "CWV assessment": "Passed",
+      "Collection method": "PageSpeed API",
+      "Device": "mobile",
+      "Error": "",
+      "FCP (s)": 1.378,
+      "Field URL": "https://frontline.thehindu.com",
+      "Field period": "",
+      "Field source": "PSI / URL",
+      "Final URL": "https://frontline.thehindu.com/politics/bjp-political-dominance-regional-parties-delimitation-elections/article71808198.ece",
+      "INP (ms)": 134.0,
+      "LCP (s)": 1.581,
+      "Lab CLS": 0.0003125497788020498,
+      "Lab FCP (s)": 2.1020129291504754,
+      "Lab LCP (s)": 2.8575053005907396,
+      "Lab Speed Index (s)": 3.606915604777562,
+      "Lab TBT (ms)": 266.0,
+      "Lighthouse version": "13.8.0",
+      "Measured UTC": "2026-12-21T10:01:27.628Z",
+      "PageSpeed link": "https://pagespeed.web.dev/analysis?url=https%3A%2F%2Ffrontline.thehindu.com%2Fpolitics%2Fbjp-political-dominance-regional-parties-delimitation-elections%2Farticle71808198.ece&form_factor=mobile",
+      "Performance": 87.0,
+      "Publication": "FL",
+      "RSS feed": "https://frontline.thehindu.com/feeder/default.rss",
+      "SEO": 85.0,
+      "Status": "OK",
+      "TTFB (s)": 0.431,
+      "Title": "Can regional parties survive One Nation, One Election?",
+      "URL": "https://frontline.thehindu.com/politics/bjp-political-dominance-regional-parties-delimitation-elections/article71808198.ece",
+      "Warnings": ""
+    },
+    {
+      "Accessibility": 78.0,
+      "Best Practices": 73.0,
+      "CLS": 0.03,
+      "CWV assessment": "Passed",
+      "Collection method": "PageSpeed API",
+      "Device": "desktop",
+      "Error": "",
+      "FCP (s)": 0.844,
+      "Field URL": "https://frontline.thehindu.com",
+      "Field period": "",
+      "Field source": "PSI / URL",
+      "Final URL": "https://frontline.thehindu.com/politics/bjp-political-dominance-regional-parties-delimitation-elections/article71808198.ece",
+      "INP (ms)": 64.0,
+      "LCP (s)": 1.385,
+      "Lab CLS": 0.024127675094155258,
+      "Lab FCP (s)": 0.5220150865024622,
+      "Lab LCP (s)": 0.642004344318219,
+      "Lab Speed Index (s)": 1.1791243308557842,
+      "Lab TBT (ms)": 394.49999999999955,
+      "Lighthouse version": "13.8.0",
+      "Measured UTC": "2026-12-21T10:01:46.854Z",
+      "PageSpeed link": "https://pagespeed.web.dev/analysis?url=https%3A%2F%2Ffrontline.thehindu.com%2Fpolitics%2Fbjp-political-dominance-regional-parties-delimitation-elections%2Farticle71808198.ece&form_factor=desktop",
+      "Performance": 82.0,
+      "Publication": "FL",
+      "RSS feed": "https://frontline.thehindu.com/feeder/default.rss",
+      "SEO": 85.0,
+      "Status": "OK",
+      "TTFB (s)": 0.331,
+      "Title": "Can regional parties survive One Nation, One Election?",
+      "URL": "https://frontline.thehindu.com/politics/bjp-political-dominance-regional-parties-delimitation-elections/article71808198.ece",
+      "Warnings": ""
+    }
+  ],
+  "samples": [
+    {
+      "Publication": "FL",
+      "RSS feed": "https://frontline.thehindu.com/feeder/default.rss",
+      "Title": "Can regional parties survive One Nation, One Election?",
+      "URL": "https://frontline.thehindu.com/politics/bjp-political-dominance-regional-parties-delimitation-elections/article71808198.ece"
+    }
+  ],
+  "seed": 3060860322,
+  "started": "2026-12-21T10:01:24+00:00",
+  "status": "Complete"
+}

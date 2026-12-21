@@ -1,0 +1,100 @@
+{
+  "config": {
+    "collector": "api",
+    "feeds": {
+      "BL": [
+        "https://www.thehindubusinessline.com/feeder/default.rss",
+        "https://www.thehindubusinessline.com/markets/feeder/default.rss"
+      ]
+    },
+    "sample_size": 1,
+    "seed": null,
+    "strategies": [
+      "mobile",
+      "desktop"
+    ]
+  },
+  "errors": [],
+  "finished": "2026-12-21T10:04:35+00:00",
+  "id": "20261221_100115_41c0f5d8",
+  "message": "Report ready: 2/2 successful checks.",
+  "results": [
+    {
+      "Accessibility": 81.0,
+      "Best Practices": 54.0,
+      "CLS": 0.01,
+      "CWV assessment": "Passed",
+      "Collection method": "PageSpeed API",
+      "Device": "mobile",
+      "Error": "",
+      "FCP (s)": 1.621,
+      "Field URL": "https://www.thehindubusinessline.com",
+      "Field period": "",
+      "Field source": "PSI / URL",
+      "Final URL": "https://www.thehindubusinessline.com/news/chinakuri-mine-blast-one-more-body-recovered-36-brought-to-surface-so-far/article71840017.ece",
+      "INP (ms)": 121.0,
+      "LCP (s)": 1.994,
+      "Lab CLS": 0.03511853095598076,
+      "Lab FCP (s)": 1.0630028390472934,
+      "Lab LCP (s)": 3.0010102205702562,
+      "Lab Speed Index (s)": 5.2546016129900135,
+      "Lab TBT (ms)": 1120.0000000000036,
+      "Lighthouse version": "13.8.0",
+      "Measured UTC": "2026-12-21T10:03:18.317Z",
+      "PageSpeed link": "https://pagespeed.web.dev/analysis?url=https%3A%2F%2Fwww.thehindubusinessline.com%2Fnews%2Fchinakuri-mine-blast-one-more-body-recovered-36-brought-to-surface-so-far%2Farticle71840017.ece&form_factor=mobile",
+      "Performance": 67.0,
+      "Publication": "BL",
+      "RSS feed": "https://www.thehindubusinessline.com/feeder/default.rss",
+      "SEO": 77.0,
+      "Status": "OK",
+      "TTFB (s)": 0.512,
+      "Title": "Chinakuri mine blast: One more body recovered, 36 brought to surface so far",
+      "URL": "https://www.thehindubusinessline.com/news/chinakuri-mine-blast-one-more-body-recovered-36-brought-to-surface-so-far/article71840017.ece",
+      "Warnings": ""
+    },
+    {
+      "Accessibility": 82.0,
+      "Best Practices": 54.0,
+      "CLS": 0.02,
+      "CWV assessment": "Passed",
+      "Collection method": "PageSpeed API",
+      "Device": "desktop",
+      "Error": "",
+      "FCP (s)": 0.939,
+      "Field URL": "https://www.thehindubusinessline.com",
+      "Field period": "",
+      "Field source": "PSI / URL",
+      "Final URL": "https://www.thehindubusinessline.com/news/chinakuri-mine-blast-one-more-body-recovered-36-brought-to-surface-so-far/article71840017.ece",
+      "INP (ms)": 114.0,
+      "LCP (s)": 1.576,
+      "Lab CLS": 0.013860908571732142,
+      "Lab FCP (s)": 0.29000382646680944,
+      "Lab LCP (s)": 0.6278512344187381,
+      "Lab Speed Index (s)": 2.0281083194166754,
+      "Lab TBT (ms)": 1086.9999999999964,
+      "Lighthouse version": "13.8.0",
+      "Measured UTC": "2026-12-21T10:03:52.358Z",
+      "PageSpeed link": "https://pagespeed.web.dev/analysis?url=https%3A%2F%2Fwww.thehindubusinessline.com%2Fnews%2Fchinakuri-mine-blast-one-more-body-recovered-36-brought-to-surface-so-far%2Farticle71840017.ece&form_factor=desktop",
+      "Performance": 67.0,
+      "Publication": "BL",
+      "RSS feed": "https://www.thehindubusinessline.com/feeder/default.rss",
+      "SEO": 77.0,
+      "Status": "OK",
+      "TTFB (s)": 0.425,
+      "Title": "Chinakuri mine blast: One more body recovered, 36 brought to surface so far",
+      "URL": "https://www.thehindubusinessline.com/news/chinakuri-mine-blast-one-more-body-recovered-36-brought-to-surface-so-far/article71840017.ece",
+      "Warnings": ""
+    }
+  ],
+  "samples": [
+    {
+      "Publication": "BL",
+      "RSS feed": "https://www.thehindubusinessline.com/feeder/default.rss",
+      "Title": "Chinakuri mine blast: One more body recovered, 36 brought to surface so far",
+      "URL": "https://www.thehindubusinessline.com/news/chinakuri-mine-blast-one-more-body-recovered-36-brought-to-surface-so-far/article71840017.ece"
+    }
+  ],
+  "seed": 158262827,
+  "started": "2026-12-21T10:01:15+00:00",
+  "status": "Complete"
+}
