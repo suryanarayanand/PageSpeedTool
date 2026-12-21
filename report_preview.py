@@ -49,7 +49,7 @@ def _rich_text_html(value):
 def workbook_preview_html(book):
     """Use the exported cells and merged headers so the web view matches Excel."""
     names = [name for name in book.sheetnames
-             if name not in {'Summary', 'Daily Summary', 'Runs', 'Results', 'URLs', 'Errors', 'Notes'}]
+             if name not in {'Summary', 'Daily Summary', 'Latest Measurements', 'Runs', 'Results', 'URLs', 'Errors', 'Notes'}]
     first_publication = next((name for name in names if name not in {'BenchMark', 'URL', "URL's"}), None)
     sections, links = [], []
     for index, name in enumerate(names):

@@ -5,6 +5,7 @@ from copy import copy
 from datetime import datetime, timezone
 from html import escape
 import json
+import math
 import os
 from pathlib import Path
 import re
@@ -30,6 +31,29 @@ def history_root(output):
 
 def run_date(state):
     return ist_datetime(state['started']).date()
+
+
+def latest_complete_measurements(states):
+    """Return whole complete audits per device, restricted to the latest day."""
+    from engine import METRICS
+    if not states:
+        return []
+    latest_day = max(run_date(state) for state in states)
+    selected = {}
+    for state in sorted(states, key=lambda item: (item['started'], item['id'])):
+        if run_date(state) != latest_day:
+            continue
+        for row in state['results']:
+            if row.get('Status') != 'OK' or not all(type(row.get(metric)) in (int, float)
+                    and math.isfinite(row[metric]) for metric in METRICS):
+                continue
+            selected[(row['Publication'], row['Device'])] = (state, row)
+    return [selected[key] for key in sorted(selected)]
+
+
+def collection_source(state, row):
+    return ('Local Mac import' if state.get('message', '').startswith('Collected locally on Mac;')
+            else row.get('Collection method', 'Recorded measurement'))
 
 
 @contextmanager
@@ -194,7 +218,19 @@ def cumulative_workbook(states):
         book[name].column_dimensions['A'].width = 30
         for row in book[name].iter_rows(min_row=2, max_col=1):
             row[0].number_format = EXCEL_TIME_FORMAT
-    book.active = book.sheetnames.index('TH')
+    latest = [[row['Publication'], row['Device'], excel_time(state['started']),
+               collection_source(state, row), row['URL'], *[row[metric] for metric in METRICS], state['id']]
+              for state, row in latest_complete_measurements(states)]
+    table_sheet(book, 'Latest Measurements', ['Publication', 'Device', 'Run start (IST)', 'Source', 'URL']
+                + METRICS + ['Run ID'], latest)
+    current = book['Latest Measurements']
+    current.freeze_panes = 'F2'
+    current.column_dimensions['C'].width = 30
+    current.column_dimensions['D'].width = 24
+    current.column_dimensions['E'].width = 65
+    for row in current.iter_rows(min_row=2, max_col=3, min_col=3):
+        row[0].number_format = EXCEL_TIME_FORMAT
+    book.active = book.sheetnames.index('Latest Measurements')
     return book
 
 
@@ -211,6 +247,23 @@ def _publish(folder):
                'measured_checks': sum(any(row.get(metric) is not None for metric in METRICS)
                                       for state in states for row in state['results']),
                'updated': datetime.now(timezone.utc).isoformat()}
+    latest = latest_complete_measurements(states)
+    latest_attempt = states[-1] if states else None
+    current_html = '<section><h2>Latest complete measurements — ' + escape(summary['latest_date'] or 'No data') + '</h2>'
+    if latest_attempt:
+        current_html += ('<p><strong>Most recent attempt: ' + escape(latest_attempt['status']) + '</strong> · '
+                         + escape(format_ist(latest_attempt['started'])) + '. Each row below retains its original run time and source.</p>')
+    if latest:
+        columns = ['Publication', 'Device', 'Run start (IST)', 'Source', *METRICS]
+        current_html += '<div class="scroll"><table><thead><tr>' + ''.join('<th>' + escape(c) + '</th>' for c in columns) + '</tr></thead><tbody>'
+        for state, row in latest:
+            values = [row['Publication'], row['Device'], format_ist(state['started']), collection_source(state, row),
+                      *[f'{row[metric]:.3f}'.rstrip('0').rstrip('.') for metric in METRICS]]
+            current_html += '<tr>' + ''.join('<td>' + escape(str(value)) + '</td>' for value in values) + '</tr>'
+        current_html += '</tbody></table></div><p>These are complete audits from the latest recorded day. All attempts and their errors remain in the history below.</p>'
+    else:
+        current_html += '<p>No complete measurements are available for the latest recorded day. Check the failed attempts in the history below.</p>'
+    current_html += '</section>'
     page = ('<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">'
             '<title>Daily Core Web Vitals history</title><style>' + STYLE + '</style><main>'
             '<a href="/">← Back to portal</a><h1>Daily Core Web Vitals history</h1>'
@@ -221,7 +274,7 @@ def _publish(folder):
             'Dates are shown in Indian Standard Time (IST). '
             'Run IDs distinguish individual runs. Sampled articles may vary between runs.</p>'
             '<a class="button" href="report.xlsx">Download progressive Excel</a>'
-            + workbook_preview_html(book) + '<h2>Run history</h2><div class="scroll"><table><thead><tr>'
+            + current_html + workbook_preview_html(book) + '<h2>Run history</h2><div class="scroll"><table><thead><tr>'
             '<th>Date &amp; time (IST)</th><th>Run</th><th>Status</th><th>Details</th></tr></thead><tbody>'
             + ''.join('<tr>' + ''.join('<td>' + escape(str(value)) + '</td>' for value in
                        (format_ist(state['started']), state['id'], state['status'], state.get('message', ''))) + '</tr>' for state in states)

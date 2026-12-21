@@ -19,8 +19,8 @@ name: Daily PageSpeed reports
         type: choice
         options: [both, mobile, desktop]
       collector:
-        description: Browser waits 2 minutes on each device tab; auto selects API when a key exists
-        default: browser
+        description: Auto uses the configured PageSpeed API key; browser waits 2 minutes on each device tab
+        default: auto
         type: choice
         options: [auto, api, browser]
       rss_feeds:
@@ -30,6 +30,10 @@ name: Daily PageSpeed reports
         type: string
       run_audit:
         description: Collect new measurements (disable to publish existing history only)
+        default: true
+        type: boolean
+      publish_report:
+        description: Publish verified results to the team portal (disable for diagnostic runs)
         default: true
         type: boolean
   schedule:
@@ -59,7 +63,7 @@ jobs:
       measurement_status: ${{ steps.audit.outputs.measurement_status }}
       measured_checks: ${{ steps.audit.outputs.measured_checks }}
       total_checks: ${{ steps.audit.outputs.total_checks }}
-      publish_ready: ${{ (github.event_name == 'workflow_dispatch' && !inputs.run_audit) || steps.audit.outputs.measurements_ready == 'true' }}
+      publish_ready: ${{ (github.event_name != 'workflow_dispatch' || inputs.publish_report) && ((github.event_name == 'workflow_dispatch' && !inputs.run_audit) || steps.audit.outputs.measurements_ready == 'true') }}
     env:
       PAGESPEED_DATA_DIR: ${{ github.workspace }}/.pagespeed-data
       PAGESPEED_CLOUD: '1'
@@ -70,7 +74,7 @@ jobs:
       ARTICLE_COUNT: ${{ (github.event_name == 'workflow_dispatch' && format('{0}', inputs.article_count)) || vars.PAGESPEED_ARTICLES_PER_PUBLICATION || '1' }}
       PUBLICATIONS: ${{ inputs.publications || vars.PAGESPEED_PUBLICATIONS || 'TH,BL,FL,SS' }}
       DEVICES: ${{ inputs.devices || vars.PAGESPEED_DEVICES || 'both' }}
-      COLLECTOR: ${{ inputs.collector || vars.PAGESPEED_COLLECTOR || 'browser' }}
+      COLLECTOR: ${{ inputs.collector || vars.PAGESPEED_COLLECTOR || 'auto' }}
       RSS_FEEDS: ${{ inputs.rss_feeds || vars.PAGESPEED_RSS_FEEDS || '' }}
     steps:
       - name: Check out the application
@@ -100,13 +104,26 @@ jobs:
         if: github.event_name != 'workflow_dispatch' || inputs.run_audit
         run: python cloud_audit.py
       - name: Preserve dated report history
+        if: github.event_name != 'workflow_dispatch' || inputs.publish_report
         run: python pages_history.py push
+      - name: Save diagnostic results
+        if: always() && steps.audit.outcome != 'skipped' && (steps.audit.outputs.measurements_ready != 'true' || (github.event_name == 'workflow_dispatch' && !inputs.publish_report))
+        uses: actions/upload-artifact@v7
+        with:
+          name: pagespeed-diagnostics-${{ github.run_id }}
+          path: |
+            .pagespeed-data/reports/*/run.json
+            .pagespeed-data/reports/*/raw/*_network.json
+            .pagespeed-data/reports/*/raw/*_failure.txt
+          include-hidden-files: true
+          if-no-files-found: ignore
+          retention-days: 7
       - name: Build the public portal
-        if: (github.event_name == 'workflow_dispatch' && !inputs.run_audit) || steps.audit.outputs.measurements_ready == 'true'
+        if: (github.event_name != 'workflow_dispatch' || inputs.publish_report) && ((github.event_name == 'workflow_dispatch' && !inputs.run_audit) || steps.audit.outputs.measurements_ready == 'true')
         run: python publish_static.py _site --repository "$GITHUB_REPOSITORY"
       - name: Upload the report site
         id: upload
-        if: (github.event_name == 'workflow_dispatch' && !inputs.run_audit) || steps.audit.outputs.measurements_ready == 'true'
+        if: (github.event_name != 'workflow_dispatch' || inputs.publish_report) && ((github.event_name == 'workflow_dispatch' && !inputs.run_audit) || steps.audit.outputs.measurements_ready == 'true')
         uses: actions/upload-pages-artifact@v4
         with:
           path: _site
