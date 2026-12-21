@@ -16,6 +16,8 @@ import uuid
 import xml.etree.ElementTree as ET
 import sys
 import subprocess
+import threading
+from concurrent.futures import ThreadPoolExecutor, as_completed
 
 if __name__ == "__main__":
     # Keep exception classes shared with the browser collector when launched as a script.
@@ -173,9 +175,9 @@ def fetch(url, payload=None, timeout=120, attempts=3):
     return result.stdout
 
 
-def fetch_json(url, payload=None, *, timeout=120):
+def fetch_json(url, payload=None, *, timeout=120, attempts=3):
     try:
-        result = json.loads(fetch(url, payload, timeout=timeout))
+        result = json.loads(fetch(url, payload, timeout=timeout, attempts=attempts))
     except (ValueError, UnicodeError):
         raise FetchError("Service returned invalid JSON") from None
     if not isinstance(result, dict):
@@ -267,6 +269,59 @@ def extract_psi(data):
             break
     row["CWV assessment"] = assessment(row)
     return row
+
+
+# Errors that a later attempt can fix: timeouts/connection failures (no status)
+# and Google server errors. Quota, access and request errors are never resubmitted.
+RETRYABLE_PSI_STATUS = {None, 500, 502, 503, 504}
+
+
+def collect_psi(params, psi_key, settings, note=None, sleep=time.sleep):
+    """Run one PSI check with a long per-attempt deadline and bounded retries.
+
+    Heavy article pages can keep Google's Lighthouse busy for several minutes,
+    so each attempt gets ``api_request_seconds``. A timeout, a 5xx or a
+    completed response without a Performance score is retried after the
+    device's pause (``api_retry_pause_mobile_seconds`` or
+    ``api_retry_pause_desktop_seconds``), up to ``api_attempts`` attempts. The first
+    complete single-attempt result is kept; results are never stitched.
+    Returns (data, row); data is None when no response was received.
+    """
+    endpoint = "https://www.googleapis.com/pagespeedonline/v5/runPagespeed?" + urllib.parse.urlencode(params, doseq=True)
+    attempts = settings['api_attempts']
+    pause = settings['api_retry_pause_desktop_seconds' if params.get('strategy') == 'desktop' else 'api_retry_pause_mobile_seconds']
+    best = None
+    label = f"{params.get('strategy')} / {params.get('url')}"
+    for attempt in range(1, attempts + 1):
+        started = time.monotonic()
+        try:
+            data = fetch_json(endpoint, timeout=settings['api_request_seconds'], attempts=1)
+            if psi_key:
+                # Do not persist API keys even if echoed by a service.
+                data = json.loads(json.dumps(data).replace(psi_key, "[REDACTED]"))
+            row = extract_psi(data)
+            if row["Status"] == "OK":
+                if note:
+                    note(f"PSI {label}: complete on attempt {attempt}/{attempts} after {time.monotonic() - started:.0f}s")
+                return data, row
+            best = (data, row)
+            reason = row["Error"] or "incomplete Lighthouse result"
+        except FetchError as exc:
+            if exc.status not in RETRYABLE_PSI_STATUS:
+                raise
+            reason = str(exc)
+            if best is None:
+                best = (None, exc)
+        if note:
+            note(f"PSI {label}: attempt {attempt}/{attempts} failed after {time.monotonic() - started:.0f}s: {reason}")
+        if attempt < attempts:
+            if note:
+                note(f"PSI {label}: retrying in {pause}s")
+            sleep(pause)
+    data, outcome = best
+    if isinstance(outcome, FetchError):
+        raise outcome
+    return data, outcome
 
 
 def add_crux(row, url, strategy, key, raw_dir, stem):
@@ -373,40 +428,67 @@ def run(config, output=OUTPUT, psi_key=None, crux_key=None, progress=None, run_i
     psi_key = psi_key if psi_key is not None else os.getenv("PAGESPEED_API_KEY", "")
     crux_key = crux_key if crux_key is not None else os.getenv("CRUX_API_KEY", "")
     total = len(state["samples"]) * len(config["strategies"])
-    for index, sample in enumerate(state["samples"]):
-        for strategy in config["strategies"]:
+    jobs = [(index, sample, strategy) for index, sample in enumerate(state["samples"]) for strategy in config["strategies"]]
+    lock = threading.Lock()
+
+    def finish(sample, strategy, row):
+        if config["collector"] == "api":
+            row.setdefault('Collection method', 'PageSpeed API')
+        row.update(sample)
+        row["Device"] = strategy
+        row.setdefault("PageSpeed link", "https://pagespeed.web.dev/analysis?" + urllib.parse.urlencode({"url": sample["URL"], "form_factor": strategy}))
+        return row
+
+    if config["collector"] == "browser":
+        for index, sample, strategy in jobs:
             checkpoint(f"Analyzing {len(state['results']) + 1}/{total}: {sample['Publication']} / {strategy}")
+            stem = f"{index + 1:03d}_{sample['Publication']}_{strategy}"
+            try:
+                from browser_collector import collect
+                prior = next((r.get('PageSpeed link') for r in state['results'] if r['URL'] == sample['URL'] and r['Status'] == 'OK'), None)
+                row = collect(sample["URL"], strategy, raw_dir, stem, analysis_url=prior)
+            except FetchError as exc:
+                row = extract_psi({})
+                row["Error"] = str(exc)
+            state["results"].append(finish(sample, strategy, row))
+            checkpoint(f"Collected {len(state['results'])}/{total}")
+    else:
+        settings = load_wait_settings()
+
+        def note(message):
+            with lock:
+                if progress:
+                    progress(message)
+
+        def api_job(job):
+            index, sample, strategy = job
             stem = f"{index + 1:03d}_{sample['Publication']}_{strategy}"
             params = {"url": sample["URL"], "strategy": strategy, "category": CATEGORIES}
             if psi_key:
                 params["key"] = psi_key
+            note(f"Analyzing {sample['Publication']} / {strategy}")
             try:
-                if config["collector"] == "browser":
-                    from browser_collector import collect
-                    prior = next((r.get('PageSpeed link') for r in state['results'] if r['URL'] == sample['URL'] and r['Status'] == 'OK'), None)
-                    row = collect(sample["URL"], strategy, raw_dir, stem, analysis_url=prior)
-                else:
-                    # PSI can take longer than the generic network deadline.
-                    # Apply the selected device's bounded analysis allowance.
-                    timeout = load_wait_settings()[strategy + '_results_seconds']
-                    data = fetch_json("https://www.googleapis.com/pagespeedonline/v5/runPagespeed?" + urllib.parse.urlencode(params, doseq=True),
-                                      timeout=timeout)
-                    # Do not persist API keys even if echoed by a service.
-                    if psi_key:
-                        data = json.loads(json.dumps(data).replace(psi_key, "[REDACTED]"))
+                data, row = collect_psi(params, psi_key, settings, note)
+                if data is not None:
                     save_json(raw_dir / f"{stem}_psi.json", data)
-                    row = extract_psi(data)
             except FetchError as exc:
                 row = extract_psi({})
                 row["Error"] = str(exc)
-            if config["collector"] == "api":
-                add_crux(row, sample["URL"], strategy, crux_key, raw_dir, stem)
-                row.setdefault('Collection method', 'PageSpeed API')
-            row.update(sample)
-            row["Device"] = strategy
-            row.setdefault("PageSpeed link", "https://pagespeed.web.dev/analysis?" + urllib.parse.urlencode({"url": sample["URL"], "form_factor": strategy}))
-            state["results"].append(row)
-            checkpoint(f"Collected {len(state['results'])}/{total}")
+            add_crux(row, sample["URL"], strategy, crux_key, raw_dir, stem)
+            return finish(sample, strategy, row)
+
+        # Checks are independent Google jobs, so run them together. Each runs
+        # in its own network subprocess with its own deadline.
+        checkpoint(f"Analyzing {total} checks in parallel")
+        with ThreadPoolExecutor(max_workers=min(8, max(1, total))) as pool:
+            futures = {pool.submit(api_job, job): position for position, job in enumerate(jobs)}
+            rows = [None] * len(jobs)
+            for future in as_completed(futures):
+                rows[futures[future]] = future.result()
+                with lock:
+                    done = sum(r is not None for r in rows)
+                    checkpoint(f"Collected {done}/{total}: {rows[futures[future]]['Publication']} / {rows[futures[future]]['Device']} - {rows[futures[future]]['Status']}")
+        state["results"].extend(rows)
     ok = sum(r["Status"] == "OK" for r in state["results"])
     has_data = any(any(r.get(k) is not None for k in METRICS) for r in state['results'])
     state["status"] = "Complete" if ok == total and total and not state["errors"] else "Partial" if has_data else "Failed"
