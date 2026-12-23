@@ -406,6 +406,7 @@ def run(config, output=OUTPUT, psi_key=None, crux_key=None, progress=None, run_i
         if progress:
             progress(message)
     checkpoint("Fetching RSS feeds")
+    alternates = {}
     for site, feeds in config["feeds"].items():
         pool = {}
         for feed_index, feed in enumerate(feeds):
@@ -421,6 +422,11 @@ def run(config, output=OUTPUT, psi_key=None, crux_key=None, progress=None, run_i
             except (FetchError, ValueError, ET.ParseError) as exc:
                 state["errors"].append({"Publication": site, "Stage": "RSS / " + feed, "Error": str(exc)})
         selected = rng.sample(list(pool.values()), min(config["sample_size"], len(pool)))
+        # Unselected articles, in a reproducible random order, replace an
+        # article that Google cannot measure. A separate generator keeps the
+        # primary sample identical to earlier versions for the same seed.
+        alternates[site] = [item for item in pool.values() if item not in selected]
+        random.Random(f"{seed}-{site}").shuffle(alternates[site])
         if len(selected) < config["sample_size"]:
             state["errors"].append({"Publication": site, "Stage": "Sampling", "Error": f"Requested {config['sample_size']} articles; only {len(selected)} unique links available"})
         state["samples"].extend(selected)
@@ -460,13 +466,12 @@ def run(config, output=OUTPUT, psi_key=None, crux_key=None, progress=None, run_i
                 if progress:
                     progress(message)
 
-        def api_job(job):
-            index, sample, strategy = job
+        def measure(index, sample, strategy):
             stem = f"{index + 1:03d}_{sample['Publication']}_{strategy}"
             params = {"url": sample["URL"], "strategy": strategy, "category": CATEGORIES}
             if psi_key:
                 params["key"] = psi_key
-            note(f"Analyzing {sample['Publication']} / {strategy}")
+            note(f"Analyzing {sample['Publication']} / {strategy}: {sample['URL']}")
             try:
                 data, row = collect_psi(params, psi_key, settings, note)
                 if data is not None:
@@ -477,18 +482,50 @@ def run(config, output=OUTPUT, psi_key=None, crux_key=None, progress=None, run_i
             add_crux(row, sample["URL"], strategy, crux_key, raw_dir, stem)
             return finish(sample, strategy, row)
 
-        # Checks are independent Google jobs, so run them together. Each runs
-        # in its own network subprocess with its own deadline.
-        checkpoint(f"Analyzing {total} checks in parallel")
-        with ThreadPoolExecutor(max_workers=min(8, max(1, total))) as pool:
-            futures = {pool.submit(api_job, job): position for position, job in enumerate(jobs)}
-            rows = [None] * len(jobs)
-            for future in as_completed(futures):
-                rows[futures[future]] = future.result()
+        def article_job(index, sample):
+            """Measure one sampled article on every device, replacing it with
+            another article from the same publication when Google cannot
+            complete it. Mobile and desktop always describe the same article."""
+            site = sample["Publication"]
+            candidate, best, replaced = sample, None, []
+            for number in range(1, settings['api_max_articles'] + 1):
+                with ThreadPoolExecutor(max_workers=len(config["strategies"])) as devices:
+                    rows = list(devices.map(lambda strategy: measure(index, candidate, strategy), config["strategies"]))
+                complete = sum(row["Status"] == "OK" for row in rows)
+                if best is None or complete > best[2]:
+                    best = (candidate, rows, complete)
+                if complete == len(rows):
+                    break
+                failure = "; ".join(f"{row['Device']}: {row['Error'] or row['Status']}" for row in rows if row["Status"] != "OK")
+                replaced.append({"Publication": site, "Stage": "Article not measurable by Google / " + candidate["URL"], "Error": failure})
                 with lock:
-                    done = sum(r is not None for r in rows)
-                    checkpoint(f"Collected {done}/{total}: {rows[futures[future]]['Publication']} / {rows[futures[future]]['Device']} - {rows[futures[future]]['Status']}")
-        state["results"].extend(rows)
+                    candidate = alternates[site].pop(0) if alternates[site] else None
+                if candidate is None:
+                    break
+                note(f"{site}: Google could not complete {replaced[-1]['Stage'].split(' / ', 1)[1]}; trying another article ({number + 1}/{settings['api_max_articles']}): {candidate['URL']}")
+            chosen, rows, _ = best
+            # The kept article is not a replacement; record only the others.
+            replaced = [entry for entry in replaced if not entry["Stage"].endswith(" / " + chosen["URL"])]
+            return chosen, rows, replaced
+
+        # Publications are independent Google jobs, so run them together.
+        # Each request runs in its own network subprocess with its own deadline.
+        checkpoint(f"Analyzing {total} checks in parallel")
+        state.setdefault("replaced", [])
+        with ThreadPoolExecutor(max_workers=min(8, max(1, len(state["samples"])))) as pool:
+            futures = {pool.submit(article_job, index, sample): index for index, sample in enumerate(state["samples"])}
+            outcomes = [None] * len(state["samples"])
+            for future in as_completed(futures):
+                index = futures[future]
+                outcomes[index] = future.result()
+                chosen, rows, replaced = outcomes[index]
+                with lock:
+                    state["replaced"].extend(replaced)
+                    done = sum(len(outcome[1]) for outcome in outcomes if outcome)
+                    checkpoint(f"Collected {done}/{total}: {chosen['Publication']} - " + ", ".join(f"{row['Device']} {row['Status']}" for row in rows))
+        for index, (chosen, rows, _) in enumerate(outcomes):
+            state["samples"][index] = chosen
+            state["results"].extend(rows)
     ok = sum(r["Status"] == "OK" for r in state["results"])
     has_data = any(any(r.get(k) is not None for k in METRICS) for r in state['results'])
     state["status"] = "Complete" if ok == total and total and not state["errors"] else "Partial" if has_data else "Failed"
@@ -581,7 +618,7 @@ def write_reports(state, folder):
     url_details.column_dimensions['A'].width = 30
     for row in url_details.iter_rows(min_row=2, max_col=1):
         row[0].number_format = EXCEL_TIME_FORMAT
-    errors = state["errors"] + [{"Publication": r["Publication"], "Stage": r["Device"] + " / " + r["URL"], "Error": r["Error"]} for r in state["results"] if r["Status"] != "OK"]
+    errors = state["errors"] + state.get("replaced", []) + [{"Publication": r["Publication"], "Stage": r["Device"] + " / " + r["URL"], "Error": r["Error"]} for r in state["results"] if r["Status"] != "OK"]
     table_sheet(wb, "Errors", ["Publication", "Stage", "Error"], [[e[k] for k in ["Publication", "Stage", "Error"]] for e in errors])
     notes = [[name, good, moderate, "Above moderate maximum"] for name, _, _, _, good, moderate in FIELD]
     notes += [["Collection", state['config'].get('collector', 'api'), "Website values use displayed precision", "Numeric metrics and scores"], ["Scores", "90–100", "50–89", "0–49"], ["Run status", state["status"], "UTC started", state["started"]],
