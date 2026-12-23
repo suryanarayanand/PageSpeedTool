@@ -190,7 +190,7 @@ def cumulative_workbook(states):
             if row.get('Error'):
                 error_rows.append([started, state['id'], row['Publication'], row['Device'] + ' / ' + row['URL'], row['Error']])
         error_rows.extend([started, state['id'], error.get('Publication'), error.get('Stage'), error.get('Error')]
-                          for error in state.get('errors', []))
+                          for error in state.get('errors', []) + state.get('replaced', []))
     for site in publications:
         book[site].print_area = f'A1:AC{max(4, offset + 3)}'
     urls.auto_filter.ref = f'A1:{get_column_letter(len(publications) + 1)}{max(2, offset + 1)}'
