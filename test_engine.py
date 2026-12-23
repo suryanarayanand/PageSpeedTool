@@ -1,3 +1,4 @@
+import urllib.parse
 import json
 from io import BytesIO
 from pathlib import Path
@@ -414,6 +415,47 @@ Emulated Moto G Power with Lighthouse 13.4.1
             with patch('engine.fetch_json', side_effect=[engine.FetchError('Network request exceeded its total time limit (900s).'), response()]):
                 engine.collect_psi({'url': 'https://example.com/a', 'strategy': device}, '', settings, sleep=pauses.append)
             self.assertEqual(pauses, [expected])
+
+    def _swap_settings(self):
+        settings = engine.load_wait_settings()
+        settings.update(api_attempts=1, api_max_articles=3)
+        return settings
+
+    def test_unmeasurable_article_is_replaced_from_the_same_feed(self):
+        config = {'feeds': {'TH': 'https://example.com/feed'}, 'sample_size': 1, 'strategies': ['mobile', 'desktop'], 'seed': 7}
+        seen = []
+        def psi(url, **kwargs):
+            article = urllib.parse.parse_qs(urllib.parse.urlsplit(url).query)['url'][0]
+            seen.append(article)
+            if article == seen[0]:
+                raise engine.FetchError('HTTP 502: Service request failed.', 502)
+            return response()
+        with tempfile.TemporaryDirectory() as tmp, patch('engine.fetch', return_value=RSS), \
+                patch('engine.fetch_json', side_effect=psi), patch('engine.load_wait_settings', return_value=self._swap_settings()):
+            folder = engine.run(config, tmp, psi_key='', crux_key='')
+            state = json.loads((folder / 'run.json').read_text(encoding='utf-8'))
+        first = seen[0]
+        self.assertEqual(state['status'], 'Complete')
+        self.assertEqual([r['Status'] for r in state['results']], ['OK', 'OK'])
+        self.assertTrue(all(r['URL'] != first for r in state['results']))
+        self.assertEqual({r['URL'] for r in state['results']}, {state['samples'][0]['URL']})
+        self.assertEqual(len(state['replaced']), 1)
+        self.assertIn(first, state['replaced'][0]['Stage'])
+        self.assertIn('502', state['replaced'][0]['Error'])
+
+    def test_when_no_article_is_measurable_the_original_failure_is_kept(self):
+        config = {'feeds': {'TH': 'https://example.com/feed'}, 'sample_size': 1, 'strategies': ['mobile', 'desktop'], 'seed': 7}
+        with tempfile.TemporaryDirectory() as tmp, patch('engine.fetch', return_value=RSS), \
+                patch('engine.fetch_json', side_effect=engine.FetchError('HTTP 502: Service request failed.', 502)), \
+                patch('engine.load_wait_settings', return_value=self._swap_settings()):
+            folder = engine.run(config, tmp, psi_key='', crux_key='')
+            state = json.loads((folder / 'run.json').read_text(encoding='utf-8'))
+        self.assertEqual(state['status'], 'Failed')
+        self.assertEqual(len(state['results']), 2)
+        self.assertEqual({r['URL'] for r in state['results']}, {state['samples'][0]['URL']})
+        # The feed has two unique articles: the kept one plus one recorded replacement.
+        self.assertEqual(len(state['replaced']), 1)
+        self.assertNotIn(state['samples'][0]['URL'], state['replaced'][0]['Stage'])
 
     def test_failures_still_export(self):
         config = {'feeds': {'TH': 'https://example.com/feed'}, 'strategies': ['mobile']}
