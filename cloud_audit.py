@@ -84,7 +84,7 @@ def summarize_audit(state):
                  '**All checks complete: ' + ('Yes' if ready else 'No') + '**',
                  '**Published: ' + ('Yes, complete checks; missing checks show N/A' if complete else 'No, no complete checks') + '**',
                  'Run: `' + escape(state['id']) + '`',
-                 'New audit publication requires complete Lighthouse results. Failed attempts remain in history; a publish-only run can rebuild explicitly selected saved history.']
+                 'Complete checks are published with their original run time. Missing checks show N/A and their errors stay in the Errors sheet.']
         if errors:
             lines.append('### Measurement errors')
             lines.extend('- ' + escape(error[:1500]).replace('\n', ' ') for error in errors[:3])
