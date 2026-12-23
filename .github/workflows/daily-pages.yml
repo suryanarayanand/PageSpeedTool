@@ -126,11 +126,20 @@ jobs:
       - name: Install cloud browser when needed
         if: >-
           (github.event_name != 'workflow_dispatch' || inputs.run_audit) &&
-          (env.COLLECTOR == 'browser' || (env.COLLECTOR == 'auto' && env.PAGESPEED_API_KEY == ''))
+          runner.environment == 'github-hosted' && (env.COLLECTOR == 'browser' || (env.COLLECTOR == 'auto' && env.PAGESPEED_API_KEY == ''))
         run: python -m playwright install --with-deps chromium
       - name: Run the selected article count
         id: audit
         if: github.event_name != 'workflow_dispatch' || inputs.run_audit
+        env:
+          # On the team Mac, collect exactly like the working offline tool:
+          # the PageSpeed website in the Mac's visible Google Chrome, with the
+          # 2-minute loading pause. The API often hits Google's 4-minute limit
+          # for TH/SS, while the website completes them from this Mac.
+          COLLECTOR: ${{ (runner.environment == 'self-hosted' && env.COLLECTOR == 'auto') && 'browser' || env.COLLECTOR }}
+          PAGESPEED_CLOUD: ${{ runner.environment == 'self-hosted' && '0' || '1' }}
+          PAGESPEED_HEADLESS: ${{ runner.environment == 'self-hosted' && '0' || '1' }}
+          PAGESPEED_BROWSER_CHANNEL: ${{ runner.environment == 'self-hosted' && 'chrome' || 'chromium' }}
         run: python cloud_audit.py
       - name: Preserve dated report history
         if: github.event_name != 'workflow_dispatch' || inputs.publish_report
