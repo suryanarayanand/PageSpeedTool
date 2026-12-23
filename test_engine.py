@@ -1,3 +1,4 @@
+import os
 import urllib.parse
 import json
 from io import BytesIO
@@ -60,11 +61,13 @@ class ReporterTests(unittest.TestCase):
         self.assertNotIn('private-body', str(raised.exception))
         self.assertNotIn('Google reason', str(raised.exception))
 
-    def test_mac_uses_headless_chrome_and_reuses_a_dedicated_profile(self):
+    def test_mac_uses_visible_chrome_and_reuses_a_dedicated_profile(self):
         import browser_collector
         from playwright.sync_api import Error as BrowserError
         with tempfile.TemporaryDirectory() as tmp, patch.object(browser_collector, 'ROOT', Path(tmp)), \
+                patch.dict('os.environ', {'PAGESPEED_CLOUD': '0'}, clear=False), \
                 patch('browser_collector.sys.platform', 'darwin'), patch('playwright.sync_api.sync_playwright') as start:
+            os.environ.pop('PAGESPEED_HEADLESS', None)
             launch = start.return_value.__enter__.return_value.chromium.launch_persistent_context
             launch.side_effect = BrowserError('Launch did not complete')
             for _ in range(2):
@@ -73,8 +76,20 @@ class ReporterTests(unittest.TestCase):
             profiles = [call.kwargs['user_data_dir'] for call in launch.call_args_list]
             self.assertEqual(profiles, [str(Path(tmp) / 'browser_profile')] * 2)
             self.assertTrue(Path(profiles[0]).is_dir())
-            self.assertTrue(launch.call_args.kwargs['headless'])
+            self.assertFalse(launch.call_args.kwargs['headless'])
             self.assertTrue(launch.call_args.kwargs['chromium_sandbox'])
+
+    def test_hidden_chrome_only_when_requested_or_in_the_cloud(self):
+        import browser_collector
+        from playwright.sync_api import Error as BrowserError
+        for env in ({'PAGESPEED_CLOUD': '0', 'PAGESPEED_HEADLESS': '1'}, {'PAGESPEED_CLOUD': '1', 'PAGESPEED_HEADLESS': '0'}):
+            with tempfile.TemporaryDirectory() as tmp, patch.object(browser_collector, 'ROOT', Path(tmp)), \
+                    patch.dict('os.environ', env, clear=False), patch('playwright.sync_api.sync_playwright') as start:
+                launch = start.return_value.__enter__.return_value.chromium.launch_persistent_context
+                launch.side_effect = BrowserError('Launch did not complete')
+                with self.assertRaises(engine.FetchError):
+                    collect_once('https://example.com/a', 'mobile', Path(tmp), 'audit')
+                self.assertTrue(launch.call_args.kwargs['headless'])
 
     def test_blocked_pagespeed_request_is_identified_and_network_keys_are_not_saved(self):
         from types import SimpleNamespace
