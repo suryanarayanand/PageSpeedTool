@@ -67,7 +67,7 @@ jobs:
     permissions:
       contents: write
     outputs:
-      artifact_id: ${{ steps.upload.outputs.artifact_id }}
+      artifact_id: ${{ steps.upload.outputs.artifact_id || steps.upload_mac.outputs.artifact-id }}
       measurements_ready: ${{ steps.audit.outputs.measurements_ready }}
       measurement_status: ${{ steps.audit.outputs.measurement_status }}
       measured_checks: ${{ steps.audit.outputs.measured_checks }}
@@ -152,11 +152,27 @@ jobs:
         run: python publish_static.py _site --repository "$GITHUB_REPOSITORY"
       - name: Upload the report site
         id: upload
-        if: (github.event_name != 'workflow_dispatch' || inputs.publish_report) && ((github.event_name == 'workflow_dispatch' && !inputs.run_audit) || steps.audit.outputs.publishable == 'true')
+        if: runner.environment == 'github-hosted' && (github.event_name != 'workflow_dispatch' || inputs.publish_report) && ((github.event_name == 'workflow_dispatch' && !inputs.run_audit) || steps.audit.outputs.publishable == 'true')
         uses: actions/upload-pages-artifact@v4
         with:
           path: _site
           retention-days: 1
+      - name: Package the report site on the Mac
+        # upload-pages-artifact needs GNU tar (gtar) on macOS; the Mac has the
+        # built-in BSD tar, which writes the same artifact.tar for Pages.
+        if: runner.environment == 'self-hosted' && (github.event_name != 'workflow_dispatch' || inputs.publish_report) && ((github.event_name == 'workflow_dispatch' && !inputs.run_audit) || steps.audit.outputs.publishable == 'true')
+        env:
+          COPYFILE_DISABLE: '1'
+        run: tar -cf "$RUNNER_TEMP/artifact.tar" -C _site --exclude=.git --exclude=.github .
+      - name: Upload the packaged report site
+        id: upload_mac
+        if: runner.environment == 'self-hosted' && (github.event_name != 'workflow_dispatch' || inputs.publish_report) && ((github.event_name == 'workflow_dispatch' && !inputs.run_audit) || steps.audit.outputs.publishable == 'true')
+        uses: actions/upload-artifact@v7
+        with:
+          name: github-pages
+          path: ${{ runner.temp }}/artifact.tar
+          retention-days: 1
+          if-no-files-found: error
 
   measurement_quality:
     name: Verify collected measurements
