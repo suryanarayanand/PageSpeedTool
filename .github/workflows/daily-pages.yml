@@ -63,7 +63,8 @@ jobs:
       measurement_status: ${{ steps.audit.outputs.measurement_status }}
       measured_checks: ${{ steps.audit.outputs.measured_checks }}
       total_checks: ${{ steps.audit.outputs.total_checks }}
-      publish_ready: ${{ (github.event_name != 'workflow_dispatch' || inputs.publish_report) && ((github.event_name == 'workflow_dispatch' && !inputs.run_audit) || steps.audit.outputs.measurements_ready == 'true') }}
+      complete_checks: ${{ steps.audit.outputs.complete_checks }}
+      publish_ready: ${{ (github.event_name != 'workflow_dispatch' || inputs.publish_report) && ((github.event_name == 'workflow_dispatch' && !inputs.run_audit) || steps.audit.outputs.publishable == 'true') }}
     env:
       PAGESPEED_DATA_DIR: ${{ github.workspace }}/.pagespeed-data
       PAGESPEED_CLOUD: '1'
@@ -119,11 +120,11 @@ jobs:
           if-no-files-found: ignore
           retention-days: 7
       - name: Build the public portal
-        if: (github.event_name != 'workflow_dispatch' || inputs.publish_report) && ((github.event_name == 'workflow_dispatch' && !inputs.run_audit) || steps.audit.outputs.measurements_ready == 'true')
+        if: (github.event_name != 'workflow_dispatch' || inputs.publish_report) && ((github.event_name == 'workflow_dispatch' && !inputs.run_audit) || steps.audit.outputs.publishable == 'true')
         run: python publish_static.py _site --repository "$GITHUB_REPOSITORY"
       - name: Upload the report site
         id: upload
-        if: (github.event_name != 'workflow_dispatch' || inputs.publish_report) && ((github.event_name == 'workflow_dispatch' && !inputs.run_audit) || steps.audit.outputs.measurements_ready == 'true')
+        if: (github.event_name != 'workflow_dispatch' || inputs.publish_report) && ((github.event_name == 'workflow_dispatch' && !inputs.run_audit) || steps.audit.outputs.publishable == 'true')
         uses: actions/upload-pages-artifact@v4
         with:
           path: _site
@@ -135,22 +136,27 @@ jobs:
     if: github.event_name != 'workflow_dispatch' || inputs.run_audit
     runs-on: ubuntu-latest
     steps:
-      - name: Require complete Lighthouse results before publication
+      - name: Report measurement completeness
         env:
           MEASUREMENTS_READY: ${{ needs.build.outputs.measurements_ready }}
           MEASUREMENT_STATUS: ${{ needs.build.outputs.measurement_status }}
-          MEASURED_CHECKS: ${{ needs.build.outputs.measured_checks }}
+          COMPLETE_CHECKS: ${{ needs.build.outputs.complete_checks }}
           TOTAL_CHECKS: ${{ needs.build.outputs.total_checks }}
         run: |
           python3 - <<'PY'
           import os
           ready = os.environ['MEASUREMENTS_READY'] == 'true'
+          complete = int(os.environ['COMPLETE_CHECKS'] or 0)
+          total = os.environ['TOTAL_CHECKS'] or '0'
           print('Measurement status:', os.environ['MEASUREMENT_STATUS'])
-          print('Checks with data:', os.environ['MEASURED_CHECKS'] + '/' + os.environ['TOTAL_CHECKS'])
-          if not ready:
-              print('::error::Collection is incomplete. Failure details were saved in report-history. The previous published report is retained. Resolve the recorded error before retrying.')
+          print('Complete checks:', str(complete) + '/' + total)
+          if complete == 0:
+              print('::error::No check returned complete Lighthouse results. Nothing new was published; failure details are saved in report-history.')
               raise SystemExit(1)
-          print('All requested checks have complete Lighthouse measurements.')
+          if not ready:
+              print('::warning::' + str(complete) + '/' + total + ' checks complete. Complete checks were published; missing checks show N/A with their recorded error.')
+          else:
+              print('All requested checks have complete Lighthouse measurements.')
           PY
 
   deploy:
