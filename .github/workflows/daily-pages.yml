@@ -36,6 +36,11 @@ name: Daily PageSpeed reports
         description: Publish verified results to the team portal (disable for diagnostic runs)
         default: true
         type: boolean
+      runner:
+        description: Where to collect. mac = the team Mac (PageSpeed tests complete reliably); github = GitHub-hosted fallback
+        default: mac
+        type: choice
+        options: [mac, github]
   schedule:
      - cron: '30 3 * * *'   # 9:00 AM IST
      - cron: '30 12 * * *'  # 6:00 PM IST
@@ -50,7 +55,11 @@ concurrency:
 jobs:
   build:
     if: github.event.repository.private == false && (github.event_name == 'workflow_dispatch' || vars.PAGESPEED_DAILY_ENABLED != 'false')
-    runs-on: windows-latest
+    # Requests sent from GitHub's US-hosted runners regularly hit Google's
+    # 4-minute PageSpeed limit for these sites, while the same articles finish
+    # in about two minutes from the team Mac in India. The Mac is the default;
+    # choose 'github' (or set PAGESPEED_RUNNER=github) when the Mac is offline.
+    runs-on: ${{ (inputs.runner || vars.PAGESPEED_RUNNER || 'mac') == 'github' && 'windows-latest' || fromJSON('["self-hosted", "pagespeed-mac"]') }}
     defaults:
       run:
         shell: bash
