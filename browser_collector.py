@@ -197,7 +197,10 @@ def collect_once(url, device, raw_dir, stem, analysis_url=None):
             context = p.chromium.launch_persistent_context(
                 user_data_dir=profile,
                 channel=os.getenv('PAGESPEED_BROWSER_CHANNEL', 'chrome'),
-                headless=boolean_setting('PAGESPEED_CLOUD') or boolean_setting('PAGESPEED_HEADLESS', True),
+                # PageSpeed's website answers hidden (headless) Chrome with HTTP 429.
+                # On the Mac, visible Chrome completed 8/8 while headless got 0/8
+                # minutes apart, so Chrome is visible unless explicitly hidden.
+                headless=boolean_setting('PAGESPEED_CLOUD') or boolean_setting('PAGESPEED_HEADLESS', False),
                 chromium_sandbox=True,
                 ignore_default_args=[
                     '--disable-extensions',
