@@ -14,7 +14,9 @@ DEFAULTS = {
     # PageSpeed API: per-attempt deadline, attempts per check, and the pause
     # before a retry for each device.
     'api_request_seconds': 900,
-    'api_attempts': 3,
+    'api_attempts': 2,
+    # Articles tried per sampled slot when Google cannot complete one.
+    'api_max_articles': 3,
     'api_retry_pause_mobile_seconds': 300,
     'api_retry_pause_desktop_seconds': 480,
 }
