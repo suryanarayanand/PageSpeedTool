@@ -90,13 +90,28 @@ jobs:
       - name: Check out the application
         uses: actions/checkout@v7
       - name: Set up Python
+        if: runner.environment == 'github-hosted'
         uses: actions/setup-python@v7
-        env:
-          # Self-hosted macOS runners cannot write GitHub's hosted tool path;
-          # install Python into this runner's own tool cache instead.
-          AGENT_TOOLSDIRECTORY: ${{ runner.tool_cache }}
         with:
           python-version: '3.12'
+      - name: Use the Mac's own Python
+        # GitHub's Python installer writes to /Users/runner, which does not
+        # exist on the team Mac. Use the Mac's Python in a private per-run venv.
+        if: runner.environment == 'self-hosted'
+        run: |
+          for candidate in /opt/homebrew/bin/python3 /usr/local/bin/python3 \
+                           /Library/Frameworks/Python.framework/Versions/Current/bin/python3 /usr/bin/python3; do
+            if [ -x "$candidate" ] && "$candidate" -c 'import sys; raise SystemExit(sys.version_info < (3, 9))'; then
+              PYTHON="$candidate"; break
+            fi
+          done
+          if [ -z "${PYTHON:-}" ]; then
+            echo '::error::Python 3.9 or newer was not found on the Mac runner.'
+            exit 1
+          fi
+          "$PYTHON" -m venv "$RUNNER_TEMP/pagespeed-venv"
+          echo "$RUNNER_TEMP/pagespeed-venv/bin" >> "$GITHUB_PATH"
+          "$RUNNER_TEMP/pagespeed-venv/bin/python" --version
       - name: Install application dependencies
         run: python -m pip install -r requirements.txt
       - name: Verify the application
