@@ -1,0 +1,198 @@
+{
+  "config": {
+    "collector": "api",
+    "feeds": {
+      "SS": [
+        "https://sportstar.thehindu.com/feeder/default.rss",
+        "https://sportstar.thehindu.com/cricket/feeder/default.rss"
+      ],
+      "TH": [
+        "https://www.thehindu.com/feeder/default.rss",
+        "https://www.thehindu.com/news/national/feeder/default.rss"
+      ]
+    },
+    "sample_size": 1,
+    "seed": null,
+    "strategies": [
+      "mobile",
+      "desktop"
+    ]
+  },
+  "errors": [],
+  "finished": "2026-12-23T07:10:51+00:00",
+  "id": "20261223_062245_0b8a0033",
+  "message": "Partial report: 1/4 complete checks. Available measurements are saved; review the missing values.",
+  "replaced": [
+    {
+      "Error": "mobile: HTTP 502: Service request failed. Google API returned no structured error details. Check API access and network/proxy policies.; desktop: HTTP 502: Service request failed. Google API returned no structured error details. Check API access and network/proxy policies.",
+      "Publication": "TH",
+      "Stage": "Article not measurable by Google / https://www.thehindu.com/sci-tech/technology/anthropic-ai-agents-lied-cheated-more-than-company-knew-independent-evaluator-metr-says/article71847608.ece"
+    },
+    {
+      "Error": "mobile: HTTP 502: Service request failed. Google API returned no structured error details. Check API access and network/proxy policies.; desktop: HTTP 502: Service request failed. Google API returned no structured error details. Check API access and network/proxy policies.",
+      "Publication": "TH",
+      "Stage": "Article not measurable by Google / https://www.thehindu.com/news/national/kerala/actor-sreenath-bhasi-faces-ndps-charges-after-positive-drug-test-following-kochi-car-accident/article71847694.ece"
+    },
+    {
+      "Error": "mobile: HTTP 502: Service request failed. Google API returned no structured error details. Check API access and network/proxy policies.; desktop: HTTP 502: Service request failed. Google API returned no structured error details. Check API access and network/proxy policies.",
+      "Publication": "SS",
+      "Stage": "Article not measurable by Google / https://sportstar.thehindu.com/basketball/nba-roundup-lebron-james-luka-doncic-nikola-jokic-76ers-lakers-nuggets-result-report/article71844618.ece"
+    },
+    {
+      "Error": "mobile: HTTP 502: Service request failed. Google API returned no structured error details. Check API access and network/proxy policies.; desktop: HTTP 502: Service request failed. Google API returned no structured error details. Check API access and network/proxy policies.",
+      "Publication": "SS",
+      "Stage": "Article not measurable by Google / https://sportstar.thehindu.com/tennis/tennis-player-akira-santillan-banned-seven-years-itia-longest-doping-sanction-clenbuterol/article71846244.ece"
+    }
+  ],
+  "results": [
+    {
+      "Accessibility": null,
+      "Best Practices": null,
+      "CLS": null,
+      "CWV assessment": "Unavailable",
+      "Collection method": "PageSpeed API",
+      "Device": "mobile",
+      "Error": "HTTP 502: Service request failed. Google API returned no structured error details. Check API access and network/proxy policies.",
+      "FCP (s)": null,
+      "Field URL": "",
+      "Field period": "",
+      "Field source": "Unavailable",
+      "Final URL": "",
+      "INP (ms)": null,
+      "LCP (s)": null,
+      "Lab CLS": null,
+      "Lab FCP (s)": null,
+      "Lab LCP (s)": null,
+      "Lab Speed Index (s)": null,
+      "Lab TBT (ms)": null,
+      "Lighthouse version": "",
+      "Measured UTC": "2026-12-23T06:51:50+00:00",
+      "PageSpeed link": "https://pagespeed.web.dev/analysis?url=https%3A%2F%2Fwww.thehindu.com%2Fnews%2Fnational%2Fassam%2Frefrain-from-manufacturing-evidence-contrary-to-record-gauhati-high-court-to-foreigners-tribunal%2Farticle71845661.ece&form_factor=mobile",
+      "Performance": null,
+      "Publication": "TH",
+      "RSS feed": "https://www.thehindu.com/feeder/default.rss",
+      "SEO": null,
+      "Status": "Error",
+      "TTFB (s)": null,
+      "Title": "Refrain from manufacturing evidence contrary to record: Gauhati High Court to Foreigners Tribunal",
+      "URL": "https://www.thehindu.com/news/national/assam/refrain-from-manufacturing-evidence-contrary-to-record-gauhati-high-court-to-foreigners-tribunal/article71845661.ece",
+      "Warnings": "; Real-user data unavailable. Configure CRUX_API_KEY to query CrUX directly."
+    },
+    {
+      "Accessibility": 37.0,
+      "Best Practices": null,
+      "CLS": 0.04,
+      "CWV assessment": "Passed",
+      "Collection method": "PageSpeed API",
+      "Device": "desktop",
+      "Error": "",
+      "FCP (s)": 1.014,
+      "Field URL": "https://www.thehindu.com",
+      "Field period": "",
+      "Field source": "PSI / URL",
+      "Final URL": "https://www.thehindu.com/news/national/assam/refrain-from-manufacturing-evidence-contrary-to-record-gauhati-high-court-to-foreigners-tribunal/article71845661.ece",
+      "INP (ms)": 98.0,
+      "LCP (s)": 1.427,
+      "Lab CLS": 0.024051128364172884,
+      "Lab FCP (s)": 0.32100580443180116,
+      "Lab LCP (s)": 0.32100580443180116,
+      "Lab Speed Index (s)": 5.031093169457928,
+      "Lab TBT (ms)": 3214.7973732345254,
+      "Lighthouse version": "13.9.0",
+      "Measured UTC": "2026-12-23T06:50:51.867Z",
+      "PageSpeed link": "https://pagespeed.web.dev/analysis?url=https%3A%2F%2Fwww.thehindu.com%2Fnews%2Fnational%2Fassam%2Frefrain-from-manufacturing-evidence-contrary-to-record-gauhati-high-court-to-foreigners-tribunal%2Farticle71845661.ece&form_factor=desktop",
+      "Performance": 60.0,
+      "Publication": "TH",
+      "RSS feed": "https://www.thehindu.com/feeder/default.rss",
+      "SEO": 73.0,
+      "Status": "OK",
+      "TTFB (s)": 0.632,
+      "Title": "Refrain from manufacturing evidence contrary to record: Gauhati High Court to Foreigners Tribunal",
+      "URL": "https://www.thehindu.com/news/national/assam/refrain-from-manufacturing-evidence-contrary-to-record-gauhati-high-court-to-foreigners-tribunal/article71845661.ece",
+      "Warnings": ""
+    },
+    {
+      "Accessibility": null,
+      "Best Practices": null,
+      "CLS": null,
+      "CWV assessment": "Unavailable",
+      "Collection method": "PageSpeed API",
+      "Device": "mobile",
+      "Error": "HTTP 502: Service request failed. Google API returned no structured error details. Check API access and network/proxy policies.",
+      "FCP (s)": null,
+      "Field URL": "",
+      "Field period": "",
+      "Field source": "Unavailable",
+      "Final URL": "",
+      "INP (ms)": null,
+      "LCP (s)": null,
+      "Lab CLS": null,
+      "Lab FCP (s)": null,
+      "Lab LCP (s)": null,
+      "Lab Speed Index (s)": null,
+      "Lab TBT (ms)": null,
+      "Lighthouse version": "",
+      "Measured UTC": "2026-12-23T06:35:49+00:00",
+      "PageSpeed link": "https://pagespeed.web.dev/analysis?url=https%3A%2F%2Fsportstar.thehindu.com%2Fcricket%2Fdomestic%2Fnikin-jose-karnataka-batter-interview-fitness-improvement-vijay-hazare-trophy-vht-three-centuries-news%2Farticle71845996.ece&form_factor=mobile",
+      "Performance": null,
+      "Publication": "SS",
+      "RSS feed": "https://sportstar.thehindu.com/feeder/default.rss",
+      "SEO": null,
+      "Status": "Error",
+      "TTFB (s)": null,
+      "Title": "Nikin Jose’s fitness reset fuels Karnataka’s Vijay Hazare Trophy charge",
+      "URL": "https://sportstar.thehindu.com/cricket/domestic/nikin-jose-karnataka-batter-interview-fitness-improvement-vijay-hazare-trophy-vht-three-centuries-news/article71845996.ece",
+      "Warnings": "; Real-user data unavailable. Configure CRUX_API_KEY to query CrUX directly."
+    },
+    {
+      "Accessibility": null,
+      "Best Practices": null,
+      "CLS": null,
+      "CWV assessment": "Unavailable",
+      "Collection method": "PageSpeed API",
+      "Device": "desktop",
+      "Error": "HTTP 502: Service request failed. Google API returned no structured error details. Check API access and network/proxy policies.",
+      "FCP (s)": null,
+      "Field URL": "",
+      "Field period": "",
+      "Field source": "Unavailable",
+      "Final URL": "",
+      "INP (ms)": null,
+      "LCP (s)": null,
+      "Lab CLS": null,
+      "Lab FCP (s)": null,
+      "Lab LCP (s)": null,
+      "Lab Speed Index (s)": null,
+      "Lab TBT (ms)": null,
+      "Lighthouse version": "",
+      "Measured UTC": "2026-12-23T06:38:48+00:00",
+      "PageSpeed link": "https://pagespeed.web.dev/analysis?url=https%3A%2F%2Fsportstar.thehindu.com%2Fcricket%2Fdomestic%2Fnikin-jose-karnataka-batter-interview-fitness-improvement-vijay-hazare-trophy-vht-three-centuries-news%2Farticle71845996.ece&form_factor=desktop",
+      "Performance": null,
+      "Publication": "SS",
+      "RSS feed": "https://sportstar.thehindu.com/feeder/default.rss",
+      "SEO": null,
+      "Status": "Error",
+      "TTFB (s)": null,
+      "Title": "Nikin Jose’s fitness reset fuels Karnataka’s Vijay Hazare Trophy charge",
+      "URL": "https://sportstar.thehindu.com/cricket/domestic/nikin-jose-karnataka-batter-interview-fitness-improvement-vijay-hazare-trophy-vht-three-centuries-news/article71845996.ece",
+      "Warnings": "; Real-user data unavailable. Configure CRUX_API_KEY to query CrUX directly."
+    }
+  ],
+  "samples": [
+    {
+      "Publication": "TH",
+      "RSS feed": "https://www.thehindu.com/feeder/default.rss",
+      "Title": "Refrain from manufacturing evidence contrary to record: Gauhati High Court to Foreigners Tribunal",
+      "URL": "https://www.thehindu.com/news/national/assam/refrain-from-manufacturing-evidence-contrary-to-record-gauhati-high-court-to-foreigners-tribunal/article71845661.ece"
+    },
+    {
+      "Publication": "SS",
+      "RSS feed": "https://sportstar.thehindu.com/feeder/default.rss",
+      "Title": "Nikin Jose’s fitness reset fuels Karnataka’s Vijay Hazare Trophy charge",
+      "URL": "https://sportstar.thehindu.com/cricket/domestic/nikin-jose-karnataka-batter-interview-fitness-improvement-vijay-hazare-trophy-vht-three-centuries-news/article71845996.ece"
+    }
+  ],
+  "seed": 3260411613,
+  "started": "2026-12-23T06:22:45+00:00",
+  "status": "Partial"
+}
