@@ -58,3 +58,19 @@ class MeasurementQualityTests(unittest.TestCase):
             self.assertEqual(values['measurement_status'], 'Partial')
             self.assertEqual(values['measured_checks'], '2')
             self.assertEqual(values['total_checks'], '2')
+            self.assertEqual(values['complete_checks'], '1')
+            self.assertEqual(values['publishable'], 'true')
+
+    def test_run_without_any_complete_check_is_not_published(self):
+        audit = state()
+        audit['status'] = 'Failed'
+        for row in audit['results']:
+            row['Status'] = 'Error'
+            row['Performance'] = None
+        with tempfile.TemporaryDirectory() as tmp:
+            output = Path(tmp) / 'outputs'
+            with patch.dict('os.environ', {'GITHUB_OUTPUT': str(output), 'GITHUB_STEP_SUMMARY': ''}), redirect_stdout(StringIO()):
+                summarize_audit(audit)
+            values = dict(line.split('=', 1) for line in output.read_text().splitlines())
+            self.assertEqual(values['complete_checks'], '0')
+            self.assertEqual(values['publishable'], 'false')
