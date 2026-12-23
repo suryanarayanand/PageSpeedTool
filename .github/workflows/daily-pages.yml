@@ -91,6 +91,10 @@ jobs:
         uses: actions/checkout@v7
       - name: Set up Python
         uses: actions/setup-python@v7
+        env:
+          # Self-hosted macOS runners cannot write GitHub's hosted tool path;
+          # install Python into this runner's own tool cache instead.
+          AGENT_TOOLSDIRECTORY: ${{ runner.tool_cache }}
         with:
           python-version: '3.12'
       - name: Install application dependencies
