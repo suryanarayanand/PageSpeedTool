@@ -55,6 +55,9 @@ def summarize_audit(state):
     measured = sum(any(row.get(metric) is not None for metric in METRICS) for row in rows)
     errors = list(dict.fromkeys(str(row['Error']) for row in rows + state.get('errors', []) if row.get('Error')))
     ready = measurements_ready(state)
+    # Publish every complete check; missing checks stay N/A with their error.
+    complete = sum(row.get('Status') == 'OK' and type(row.get('Performance')) in (int, float)
+                   and math.isfinite(row['Performance']) for row in rows)
     output = os.getenv('GITHUB_OUTPUT')
     if output:
         status = state['status'] if state['status'] in {'Complete', 'Partial', 'Failed'} else 'Unknown'
@@ -63,11 +66,13 @@ def summarize_audit(state):
             handle.write('measurement_status=' + status + '\n')
             handle.write('measured_checks=' + str(measured) + '\n')
             handle.write('total_checks=' + str(len(rows)) + '\n')
+            handle.write('complete_checks=' + str(complete) + '\n')
+            handle.write('publishable=' + str(complete > 0).lower() + '\n')
     print('Measurement status:', state['status'], '| Checks with measurements:', str(measured) + '/' + str(len(rows)), flush=True)
     if not measured:
         print('::warning::No new measurements were collected. The attempt is saved with failure details; publication is held.')
     elif state['status'] != 'Complete':
-        print('::warning::Some measurements are unavailable. Available values are saved; publication requires complete Lighthouse results.')
+        print('::warning::Some measurements are unavailable. Complete checks are published; missing checks show N/A with their error.')
     if errors:
         print('Measurement errors:', json.dumps(errors[:3], ensure_ascii=True), flush=True)
     destination = os.getenv('GITHUB_STEP_SUMMARY')
@@ -75,7 +80,9 @@ def summarize_audit(state):
         lines = ['## PageSpeed measurement results',
                  '**Measurement status: ' + escape(state['status']) + '**',
                  str(measured) + '/' + str(len(rows)) + ' checks returned measurements.',
-                 '**Ready to publish new measurements: ' + ('Yes' if ready else 'No') + '**',
+                 str(complete) + '/' + str(len(rows)) + ' checks have complete Lighthouse results.',
+                 '**All checks complete: ' + ('Yes' if ready else 'No') + '**',
+                 '**Published: ' + ('Yes, complete checks; missing checks show N/A' if complete else 'No, no complete checks') + '**',
                  'Run: `' + escape(state['id']) + '`',
                  'New audit publication requires complete Lighthouse results. Failed attempts remain in history; a publish-only run can rebuild explicitly selected saved history.']
         if errors:
