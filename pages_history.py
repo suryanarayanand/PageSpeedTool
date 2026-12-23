@@ -26,7 +26,7 @@ def snapshot(content, identifier):
     if state.get('id') != identifier or state.get('status') not in TERMINAL:
         raise ValueError('Invalid completed history snapshot: ' + identifier)
     run_date(state)
-    public = {key: state[key] for key in ('id', 'started', 'finished', 'seed', 'status', 'message', 'samples', 'results', 'errors') if key in state}
+    public = {key: state[key] for key in ('id', 'started', 'finished', 'seed', 'status', 'message', 'samples', 'results', 'errors', 'replaced') if key in state}
     public['config'] = validate_config(state['config'])
     return json.dumps(public, indent=2, sort_keys=True, ensure_ascii=False).encode('utf-8')
 
