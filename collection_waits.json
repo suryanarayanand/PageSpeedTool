@@ -6,7 +6,8 @@
   "desktop_results_seconds": 480,
   "poll_seconds": 5,
   "api_request_seconds": 900,
-  "api_attempts": 3,
+  "api_attempts": 2,
+  "api_max_articles": 3,
   "api_retry_pause_mobile_seconds": 300,
   "api_retry_pause_desktop_seconds": 480
 }
