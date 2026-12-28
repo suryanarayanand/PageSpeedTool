@@ -446,16 +446,44 @@ def run(config, output=OUTPUT, psi_key=None, crux_key=None, progress=None, run_i
         return row
 
     if config["collector"] == "browser":
+        # The PageSpeed website answers too many or unwelcome requests with
+        # HTTP 429. Once that happens, stop sending website requests for the
+        # rest of the run so the block is not prolonged, and measure the
+        # remaining checks through the PageSpeed API (separate quota) when a
+        # key is configured.
+        website_blocked = False
         for index, sample, strategy in jobs:
             checkpoint(f"Analyzing {len(state['results']) + 1}/{total}: {sample['Publication']} / {strategy}")
             stem = f"{index + 1:03d}_{sample['Publication']}_{strategy}"
-            try:
-                from browser_collector import collect
-                prior = next((r.get('PageSpeed link') for r in state['results'] if r['URL'] == sample['URL'] and r['Status'] == 'OK'), None)
-                row = collect(sample["URL"], strategy, raw_dir, stem, analysis_url=prior)
-            except FetchError as exc:
-                row = extract_psi({})
-                row["Error"] = str(exc)
+            row = None
+            if not website_blocked:
+                try:
+                    from browser_collector import collect
+                    prior = next((r.get('PageSpeed link') for r in state['results'] if r['URL'] == sample['URL'] and r['Status'] == 'OK'), None)
+                    row = collect(sample["URL"], strategy, raw_dir, stem, analysis_url=prior)
+                except FetchError as exc:
+                    row = extract_psi({})
+                    row["Error"] = str(exc)
+                    if exc.status == 429:
+                        website_blocked = True
+                        checkpoint("PageSpeed website returned HTTP 429; no further website requests in this run"
+                                   + ("; using the PageSpeed API for the remaining checks" if psi_key else ""))
+            if website_blocked and (row is None or row["Status"] != "OK"):
+                if psi_key:
+                    params = {"url": sample["URL"], "strategy": strategy, "category": CATEGORIES, "key": psi_key}
+                    try:
+                        data, row = collect_psi(params, psi_key, load_wait_settings(), progress)
+                        if data is not None:
+                            save_json(raw_dir / f"{stem}_psi.json", data)
+                    except FetchError as exc:
+                        row = extract_psi({})
+                        row["Error"] = str(exc)
+                    row["Collection method"] = "PageSpeed API (website rate-limited)"
+                    add_crux(row, sample["URL"], strategy, crux_key, raw_dir, stem)
+                elif row is None:
+                    row = extract_psi({})
+                    row["Error"] = ("Not attempted: the PageSpeed website returned HTTP 429 earlier in this run, "
+                                    "so further website requests were stopped to avoid a longer block.")
             state["results"].append(finish(sample, strategy, row))
             checkpoint(f"Collected {len(state['results'])}/{total}")
     else:
