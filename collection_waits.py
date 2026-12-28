@@ -8,8 +8,10 @@ DEFAULTS = {
     'navigation_seconds': 120,
     'results_screen_seconds': 120,
     'minimum_loading_seconds': 120,
-    'mobile_results_seconds': 300,
-    'desktop_results_seconds': 480,
+    # Slow articles can need several minutes before Lighthouse finishes;
+    # allow up to 10 minutes per device (including the loading pause).
+    'mobile_results_seconds': 600,
+    'desktop_results_seconds': 600,
     'poll_seconds': 5,
     # PageSpeed API: per-attempt deadline, attempts per check, and the pause
     # before a retry for each device.
