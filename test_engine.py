@@ -472,6 +472,42 @@ Emulated Moto G Power with Lighthouse 13.4.1
         self.assertEqual(len(state['replaced']), 1)
         self.assertNotIn(state['samples'][0]['URL'], state['replaced'][0]['Stage'])
 
+    def _browser_config(self):
+        return {'feeds': {'TH': 'https://example.com/feed'}, 'sample_size': 2, 'strategies': ['mobile', 'desktop'],
+                'seed': 7, 'collector': 'browser'}
+
+    def test_website_429_stops_further_website_requests_and_uses_the_api(self):
+        calls = []
+        def blocked(url, device, *args, **kwargs):
+            calls.append((url, device))
+            raise engine.FetchError('A PageSpeed service request returned HTTP 429.', 429)
+        settings = engine.load_wait_settings()
+        settings.update(api_attempts=1)
+        with tempfile.TemporaryDirectory() as tmp, patch('engine.fetch', return_value=RSS), \
+                patch('browser_collector.collect', side_effect=blocked), \
+                patch('engine.fetch_json', return_value=response()) as psi, \
+                patch('engine.load_wait_settings', return_value=settings):
+            folder = engine.run(self._browser_config(), tmp, psi_key='k', crux_key='')
+            state = json.loads((folder / 'run.json').read_text(encoding='utf-8'))
+        self.assertEqual(len(calls), 1)  # only the first website request was made
+        self.assertEqual(psi.call_count, 4)  # every check, including the blocked one, measured by the API
+        self.assertTrue(all(r['Status'] == 'OK' for r in state['results']))
+        self.assertTrue(all(r['Collection method'] == 'PageSpeed API (website rate-limited)' for r in state['results']))
+
+    def test_website_429_without_api_key_marks_remaining_checks_not_attempted(self):
+        calls = []
+        def blocked(url, device, *args, **kwargs):
+            calls.append((url, device))
+            raise engine.FetchError('A PageSpeed service request returned HTTP 429.', 429)
+        with tempfile.TemporaryDirectory() as tmp, patch('engine.fetch', return_value=RSS), \
+                patch('browser_collector.collect', side_effect=blocked), patch('engine.fetch_json') as psi:
+            folder = engine.run(self._browser_config(), tmp, psi_key='', crux_key='')
+            state = json.loads((folder / 'run.json').read_text(encoding='utf-8'))
+        self.assertEqual(len(calls), 1)
+        psi.assert_not_called()
+        self.assertIn('429', state['results'][0]['Error'])
+        self.assertTrue(all('Not attempted' in r['Error'] for r in state['results'][1:]))
+
     def test_failures_still_export(self):
         config = {'feeds': {'TH': 'https://example.com/feed'}, 'strategies': ['mobile']}
         with tempfile.TemporaryDirectory() as tmp, patch('engine.fetch', side_effect=engine.FetchError('Denied', 403)):
