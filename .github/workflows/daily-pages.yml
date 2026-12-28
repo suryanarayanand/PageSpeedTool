@@ -37,7 +37,7 @@ name: Daily PageSpeed reports
         default: true
         type: boolean
       runner:
-        description: Where to collect. mac = the team Mac (PageSpeed tests complete reliably); github = GitHub-hosted fallback
+        description: Where to collect. mac = the team Mac; github = GitHub's cloud (no Mac needed; with collector=browser it uses visible Chrome on a virtual display)
         default: mac
         type: choice
         options: [mac, github]
@@ -58,8 +58,8 @@ jobs:
     # Requests sent from GitHub's US-hosted runners regularly hit Google's
     # 4-minute PageSpeed limit for these sites, while the same articles finish
     # in about two minutes from the team Mac in India. The Mac is the default;
-    # choose 'github' (or set PAGESPEED_RUNNER=github) when the Mac is offline.
-    runs-on: ${{ (inputs.runner || vars.PAGESPEED_RUNNER || 'mac') == 'github' && 'windows-latest' || fromJSON('["self-hosted", "pagespeed-mac"]') }}
+    # choose 'github' (or set PAGESPEED_RUNNER=github) to run without the Mac.
+    runs-on: ${{ (inputs.runner || vars.PAGESPEED_RUNNER || 'mac') == 'github' && 'ubuntu-latest' || fromJSON('["self-hosted", "pagespeed-mac"]') }}
     defaults:
       run:
         shell: bash
@@ -127,20 +127,29 @@ jobs:
         if: >-
           (github.event_name != 'workflow_dispatch' || inputs.run_audit) &&
           runner.environment == 'github-hosted' && (env.COLLECTOR == 'browser' || (env.COLLECTOR == 'auto' && env.PAGESPEED_API_KEY == ''))
-        run: python -m playwright install --with-deps chromium
+        # Use Google Chrome (preinstalled on GitHub's Ubuntu images) rather
+        # than bundled Chromium; install it only if the image lacks it.
+        run: command -v google-chrome || python -m playwright install --with-deps chrome
       - name: Run the selected article count
         id: audit
         if: github.event_name != 'workflow_dispatch' || inputs.run_audit
         env:
-          # On the team Mac, collect exactly like the working offline tool:
-          # the PageSpeed website in the Mac's visible Google Chrome, with the
-          # 2-minute loading pause. The API often hits Google's 4-minute limit
-          # for TH/SS, while the website completes them from this Mac.
+          # The PageSpeed website answers hidden (headless) Chrome with HTTP 429,
+          # so the website collector always uses visible Google Chrome with the
+          # 2-minute loading pause: on the team Mac directly, and on GitHub's
+          # Ubuntu machines on a virtual display (Xvfb). The Mac defaults to the
+          # website collector; GitHub's machines default to the API unless
+          # collector=browser is chosen.
           COLLECTOR: ${{ (runner.environment == 'self-hosted' && env.COLLECTOR == 'auto') && 'browser' || env.COLLECTOR }}
-          PAGESPEED_CLOUD: ${{ runner.environment == 'self-hosted' && '0' || '1' }}
-          PAGESPEED_HEADLESS: ${{ runner.environment == 'self-hosted' && '0' || '1' }}
-          PAGESPEED_BROWSER_CHANNEL: ${{ runner.environment == 'self-hosted' && 'chrome' || 'chromium' }}
-        run: python cloud_audit.py
+          PAGESPEED_CLOUD: '0'
+          PAGESPEED_HEADLESS: '0'
+          PAGESPEED_BROWSER_CHANNEL: chrome
+        run: |
+          if [ "$RUNNER_OS" = "Linux" ] && [ "$COLLECTOR" = "browser" ]; then
+            xvfb-run -a --server-args="-screen 0 1440x1000x24" python cloud_audit.py
+          else
+            python cloud_audit.py
+          fi
       - name: Preserve dated report history
         if: github.event_name != 'workflow_dispatch' || inputs.publish_report
         run: python pages_history.py push
