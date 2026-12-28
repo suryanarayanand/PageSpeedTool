@@ -34,8 +34,8 @@ class LoadingWaitTests(unittest.TestCase):
         page.wait_for_timeout.assert_called_once_with(120000)
         self.assertTrue(all(call.kwargs['arg'] == 'mobile' for call in page.wait_for_function.call_args_list))
 
-    def test_deadline_is_distinct_for_each_device_and_never_unbounded(self):
-        for device, expected in [('mobile', 300), ('desktop', 480)]:
+    def test_deadline_is_ten_minutes_for_each_device_and_never_unbounded(self):
+        for device, expected in [('mobile', 600), ('desktop', 600)]:
             with self.subTest(device=device):
                 page, clock = self.make_page([])
                 notes = []
