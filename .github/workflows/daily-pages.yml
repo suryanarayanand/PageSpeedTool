@@ -261,6 +261,10 @@ jobs:
     needs: build
     if: vars.PAGESPEED_CLOUDFLARE_ENABLED == 'true' && needs.build.outputs.publish_ready == 'true'
     runs-on: ubuntu-latest
+    env:
+      # Read by the scheduler step's condition; a step's own env is not
+      # available to its if: expression.
+      PAGESPEED_DISPATCH_TOKEN: ${{ secrets.PAGESPEED_DISPATCH_TOKEN }}
     permissions:
       contents: read
       actions: read
@@ -298,6 +302,21 @@ jobs:
         env:
           CLOUDFLARE_DEPLOYMENT_URL: ${{ steps.cloudflare.outputs.deployment-url }}
         run: python3 cloudflare_publish.py summary
+      - name: Keep the on-time daily scheduler up to date
+        # Deploys scheduler/ (a small Cloudflare Worker whose Cron Triggers
+        # start this workflow at 9:00 AM and 6:00 PM IST) once the repository
+        # secret PAGESPEED_DISPATCH_TOKEN exists. Skipped until then.
+        if: env.PAGESPEED_DISPATCH_TOKEN != ''
+        env:
+          GITHUB_DISPATCH_TOKEN: ${{ secrets.PAGESPEED_DISPATCH_TOKEN }}
+        uses: cloudflare/wrangler-action@v4
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          wranglerVersion: '4'
+          command: deploy --config scheduler/wrangler.jsonc
+          secrets: |
+            GITHUB_DISPATCH_TOKEN
 
   cleanup:
     name: Remove the temporary report artifact
