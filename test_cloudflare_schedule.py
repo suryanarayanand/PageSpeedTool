@@ -1,6 +1,7 @@
 import contextlib
 import io
 import json
+from pathlib import Path
 import unittest
 from unittest.mock import patch
 import urllib.error
@@ -56,3 +57,24 @@ class CloudflareScheduleTests(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
+
+
+class OnTimeSchedulerTests(unittest.TestCase):
+    def test_scheduler_worker_fires_at_9am_and_6pm_ist_and_targets_the_daily_workflow(self):
+        import re
+        text = Path('scheduler/wrangler.jsonc').read_text(encoding='utf-8')
+        config = json.loads(re.sub(r'^\s*//.*$', '', text, flags=re.M))
+        self.assertEqual(config['name'], 'pagespeed-scheduler')
+        self.assertEqual(config['main'], 'worker.js')
+        self.assertEqual(config['triggers']['crons'], ['30 3 * * *', '30 12 * * *'])  # 9:00 AM / 6:00 PM IST
+        self.assertFalse(config['workers_dev'])
+        worker = Path('scheduler/worker.js').read_text(encoding='utf-8')
+        self.assertIn('/actions/workflows/daily-pages.yml/dispatches', worker)
+        self.assertIn("ref: 'main'", worker)
+        self.assertNotIn('console.log(env', worker)
+
+    def test_workflow_deploys_the_scheduler_only_when_its_token_exists(self):
+        workflow = Path('.github/workflows/daily-pages.yml').read_text(encoding='utf-8')
+        self.assertIn('deploy --config scheduler/wrangler.jsonc', workflow)
+        self.assertIn("if: env.PAGESPEED_DISPATCH_TOKEN != ''", workflow)
+        self.assertIn('GITHUB_DISPATCH_TOKEN: ${{ secrets.PAGESPEED_DISPATCH_TOKEN }}', workflow)
