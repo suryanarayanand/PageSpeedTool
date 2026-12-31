@@ -1,0 +1,12 @@
+{
+  // Starts the Daily PageSpeed reports workflow on time. GitHub's own
+  // schedule often starts runs hours late; Cloudflare Cron Triggers do not.
+  // Times are UTC: 03:30 = 9:00 AM IST, 12:30 = 6:00 PM IST.
+  "name": "pagespeed-scheduler",
+  "main": "worker.js",
+  "compatibility_date": "2026-12-02",
+  "workers_dev": false,
+  "triggers": {
+    "crons": ["30 3 * * *", "30 12 * * *"]
+  }
+}
