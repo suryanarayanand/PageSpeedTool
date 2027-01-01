@@ -75,6 +75,10 @@ class OnTimeSchedulerTests(unittest.TestCase):
 
     def test_workflow_deploys_the_scheduler_only_when_its_token_exists(self):
         workflow = Path('.github/workflows/daily-pages.yml').read_text(encoding='utf-8')
-        self.assertIn('deploy --config scheduler/wrangler.jsonc', workflow)
+        step = workflow.split('Keep the on-time daily scheduler up to date', 1)[1].split('\n  cleanup:', 1)[0]
+        # The secret upload and the deploy must both target the scheduler Worker.
+        self.assertIn('workingDirectory: scheduler', step)
+        self.assertIn('command: deploy', step)
+        self.assertNotIn('--config', step)
         self.assertIn("if: env.PAGESPEED_DISPATCH_TOKEN != ''", workflow)
         self.assertIn('GITHUB_DISPATCH_TOKEN: ${{ secrets.PAGESPEED_DISPATCH_TOKEN }}', workflow)
