@@ -314,7 +314,12 @@ jobs:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           wranglerVersion: '4'
-          command: deploy --config scheduler/wrangler.jsonc
+          # Run inside scheduler/ so both the secret upload and the deploy use
+          # scheduler/wrangler.jsonc (the pagespeed-scheduler Worker). Without
+          # this, the secret upload read the root wrangler.jsonc and stored the
+          # token on the pagespeed-reports Worker instead.
+          workingDirectory: scheduler
+          command: deploy
           secrets: |
             GITHUB_DISPATCH_TOKEN
 
